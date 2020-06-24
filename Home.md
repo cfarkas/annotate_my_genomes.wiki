@@ -176,7 +176,7 @@ sudo apt-get install clustalo
 ```
 
 # 2) Obtaining StringTie GTF file for annotation. 
-### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
+## As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
 #### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
 ```
