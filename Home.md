@@ -176,7 +176,7 @@ sudo apt-get install clustalo
 ```
 
 # 2) Obtaining StringTie GTF file for annotation. 
-## As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
+### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
 #### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
 ```
@@ -228,7 +228,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
-## 3) Usage examples
+# 3) Usage examples
 
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
