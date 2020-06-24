@@ -244,7 +244,7 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 ./genome-download oryCun2
 ./annotate-my-genomes target.gtf oryCun2.gtf oryCun2.fa 30
 ```
-## 4) Adding NCBI annotations
+## Adding NCBI annotations
 Users can add annotations from NCBI by using the three outputs from ./genome-download program by using ./add-ncbi-annotation. 
 As example, the pipeline will work as follows (chicken assembly, inside test folder):
 ```
@@ -256,7 +256,7 @@ As example, the pipeline will work as follows (chicken assembly, inside test fol
 ```
 final_annotated.gtf (located in output_files_NCBI) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
-## 5)  Overlap NCBI annotations to IsoSeq transcripts
+##  Overlap NCBI annotations to IsoSeq transcripts
 - IsoSeq protocol is a very-well established computational framwork to obtain high-quality assembled transcripts from PacBio IsoSeq chemistry as depicted here: https://github.com/PacificBiosciences/IsoSeq
 - A suitable protocol to obtain polished transcripts from PacBio raw reads can be found here: https://github.com/PacificBiosciences/IsoSeq_SA3nUP/wiki/Tutorial:-Installing-and-Running-Iso-Seq-3-using-Conda
 - To install all dependences and anaCogent5.2 enviroment, follow these instructions:
@@ -295,7 +295,7 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
 #
-## 6) Downstream analysis using outputs:
+## 4) Downstream analysis using outputs:
 
 ### (1) Gene quantification procedure examples using output GTF file (final_annotated.gtf):
 - Install HTSeq-count: (please see https://htseq.readthedocs.io/en/release_0.11.1/index.html)
