@@ -13,7 +13,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 - Assign to each transcripts and genes gene ontology terms (GO) and output formatted tables compatibles with WEGO annotation server: (http://wego.genomics.org.cn/). 
 - Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. 
 
-# Dependences installation:
+# 1) Dependences installation:
 
 ### gcc and g++ compilers, version >= 6 
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers as follows: 
@@ -168,21 +168,9 @@ make test                                       # Test
 make install                                    # Install
 ```
 
-# Installation: 
+## 2) StringTie GTF file for annotation. As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
-Clone this repository every time you need to work with a different assembly and/or genome. In the folder you want to annotate the GTF file, do the following: 
-  
-```
-git clone https://github.com/cfarkas/annotate_my_genomes.git
-cd annotate_my_genomes
-# make
-bash makefile.sh
-```
-Binaries are located in bin, genome_1 and test folders, respectively.
-
-### Obtaining StringTie GTF file for annotation
-
-#### 1) Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
+#### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
 ```
 # Installing minimap2
 git clone https://github.com/lh3/minimap2
@@ -200,9 +188,12 @@ minimap2 -ax splice galGal6.fa reads.fastq > aln_galGal6.sam -t 30
 samtools view -S -b aln_galGal6.sam -@ 30 > aln_galGal6.bam
 samtools sort aln_galGal6.bam -@ 30 > aln_galGal6.sorted.bam
 samtools index aln_galGal6.sorted.bam -@ 30
+
+# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (-L: long read settings)
+stringtie -p 1 -L -v -a 4 -o transcripts.gtf aln_galGal6.sorted.bam
 ```
 
-If users also sequenced with Illumina, short reads can be aligned by using hisat2 (https://ccb.jhu.edu/software/hisat2/manual.shtml) and merged with minimap alignments as follows:
+#### Example 2: Short and long read sequencing. If users also sequenced with Illumina, short reads can be aligned by using hisat2 (https://ccb.jhu.edu/software/hisat2/manual.shtml) and merged with minimap alignments as follows:
 ```
 # Install hisat2
 wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/downloads/hisat2-2.0.4-Linux_x86_64.zip
@@ -221,41 +212,15 @@ samtools merge PacBio_Illumina_merged.bam aln_galGal6.bam 41.bam -@ 30 -f
 # Sort and Index
 samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 30
 samtools index PacBio_Illumina_merged.sorted.bam
-```
-PacBio_Illumina_merged.sorted.bam can be used as input for StringTie. 
 
-#### 2) Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (e.g.: using -p: 30 threads, -L: long read settings)
-```
-# Alignments from long reads (PacBio)
-stringtie -p 1 -L -v -a 4 -o transcripts.gtf aln_galGal6.sorted.bam
-
-# Alignments from long and short reads (PacBio + Illumina)
+# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
 stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
 # If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
-#
-
-# Quickstart (Running the test)
-
-1) Optionally, edit number of cpus in /test/gawn_config.sh:
-
-- NCPUS=10
-  - Increase this value to speed-up things :rocket:
-
-2) Run the pipeline with a set of transcripts from chromosome 33, Gallus gallus genome version "6". Users need to specify the stringtie output (GTF format), UCSC reference genome (GTF annotation and fasta file) and the number of threads for text processing (20 for this example). Go to /annotate_my_genomes/test and do the following:
-
-```
-# Download Gallus gallus v6 fasta assembly (non masked) with matched GTF files (UCSC/Ensembl)
-./genome-download galGal6
-
-# Execute in folder with 20 threads as example
-./annotate-my-genomes stringtie_chr33.gtf galGal6.gtf galGal6.fa 20
-```
-#
-## Usage examples
+## 3) Usage examples
 
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
@@ -271,7 +236,7 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 ./genome-download oryCun2
 ./annotate-my-genomes target.gtf oryCun2.gtf oryCun2.fa 30
 ```
-## Adding NCBI annotations
+## 4) Adding NCBI annotations
 Users can add annotations from NCBI by using the three outputs from ./genome-download program by using ./add-ncbi-annotation. 
 As example, the pipeline will work as follows (chicken assembly, inside test folder):
 ```
@@ -283,7 +248,7 @@ As example, the pipeline will work as follows (chicken assembly, inside test fol
 ```
 final_annotated.gtf (located in output_files_NCBI) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
-## Overlap NCBI annotations to IsoSeq transcripts
+## 5)  Overlap NCBI annotations to IsoSeq transcripts
 - IsoSeq protocol is a very-well established computational framwork to obtain high-quality assembled transcripts from PacBio IsoSeq chemistry as depicted here: https://github.com/PacificBiosciences/IsoSeq
 - A suitable protocol to obtain polished transcripts from PacBio raw reads can be found here: https://github.com/PacificBiosciences/IsoSeq_SA3nUP/wiki/Tutorial:-Installing-and-Running-Iso-Seq-3-using-Conda
 - To install all dependences and anaCogent5.2 enviroment, follow these instructions:
@@ -322,7 +287,7 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
 #
-## Downstream analysis using outputs:
+## 6) Downstream analysis using outputs:
 
 ### (1) Gene quantification procedure examples using output GTF file (final_annotated.gtf):
 - Install HTSeq-count: (please see https://htseq.readthedocs.io/en/release_0.11.1/index.html)
@@ -555,6 +520,3 @@ Folder inside "chicken_vs_human_est_homologues" new folder will contain the resu
 ### More Scenarios?
 
 To see more examples, please visit and clone https://github.com/cfarkas/annotate_my_genomes_examples.git
-
-### Notes
-Compiling automatically uses Shell script compiler shc to make binaries, please check: https://github.com/neurobin/shc.
