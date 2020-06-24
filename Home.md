@@ -149,18 +149,7 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
-### (10) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
-Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
-```
-sudo apt-get install emboss
-```
-### Obtaining and installing Clustal Omega (DNA/Protein alignment program)
-Description can be found at the webpage: http://www.clustal.org/omega/. A way to install it can be the following:
-```
-sudo apt-get install clustalo
-```
-
-### (11) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
+### (10) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
 ```
 # Install through bioconda recipe:
@@ -173,6 +162,17 @@ perl Makefile.PL                                # Check all the dependencies*
 make                                            # Compile
 make test                                       # Test
 make install                                    # Install
+```
+
+### (11) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
+Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
+```
+sudo apt-get install emboss
+```
+### (12) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
+Description can be found at the webpage: http://www.clustal.org/omega/. A way to install it can be the following:
+```
+sudo apt-get install clustalo
 ```
 
 ## 2) StringTie GTF file for annotation. As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
