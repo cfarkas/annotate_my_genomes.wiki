@@ -15,7 +15,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 
 # 1) Dependences installation:
 
-### gcc and g++ compilers, version >= 6 
+### (1) gcc and g++ compilers, version >= 6 
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers as follows: 
 ```
 sudo apt-get update 
@@ -35,7 +35,7 @@ g++ --version
 gcc --version
 ```
 
-### Obtaining and installing StringTie (v2.0 release needed)
+### (2) Obtaining and installing StringTie (v2.0 release needed)
 
 ```
 git clone https://github.com/gpertea/stringtie
@@ -43,7 +43,7 @@ cd stringtie
 make release
 sudo cp stringtie /usr/local/bin/
 ```
-### Obtaining and installing gffcompare and gffread
+### (3) Obtaining and installing gffcompare and gffread
 
 ```
 git clone https://github.com/gpertea/gclib
@@ -62,7 +62,7 @@ sudo cp gffread /usr/local/bin/
 cd ..
 ```
 
-### Installing up-to-date ncbi-blast+ version (v2.9.0)
+### (4) Installing up-to-date ncbi-blast+ version (v2.9.0)
 #### If you have ncbi-blast+ version > 2.7 is OK, older binaries also work, but GAWN pipeline strongly recommends > v2.7.1+
 
 ```
@@ -77,20 +77,20 @@ rm ncbi-blast-2.9.0+-x64-linux.tar.gz
 cd ncbi-blast-2.9.0+/bin/
 sudo cp * /usr/local/bin/ 
 ```
-### Installing GMAP genomic aligner program 
+### (5) Installing GMAP genomic aligner program 
 #### (for documentation, please see http://research-pub.gene.com/gmap/)
 
 ```
 sudo apt-get install gmap
 ```
 
-### Obtaining and Installing BEDTools
+### (6) Obtaining and Installing BEDTools
 Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
 ```
 sudo apt-get install bedtools
 ```
 
-### Installing dependences for FEELnc : FlExible Extraction of LncRNA 
+### (7) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
@@ -117,7 +117,7 @@ sudo cp ushuffle /usr/local/bin/
 sudo cp fasta_ushuffle /usr/local/bin/
 ```
 
-### Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
+### (8) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
 wget https://github.com/samtools/htslib/releases/download/1.10.2/htslib-1.10.2.tar.bz2
@@ -142,7 +142,7 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
-### Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
+### (9) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
 Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
 ```
 sudo apt-get install emboss
@@ -153,7 +153,7 @@ Description can be found at the webpage: http://www.clustal.org/omega/. A way to
 sudo apt-get install clustalo
 ```
 
-### Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
+### (10) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
 ```
 # Install through bioconda recipe:
