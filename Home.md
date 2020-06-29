@@ -1,4 +1,4 @@
-# Welcome to the annotate_my_genomes wiki! 
+![](D:/Respaldo_LRT_Pincheira_Caprile/T.caprile_lab/Paper/Figure1/Pipeline_Scheme.tif)# Welcome to the annotate_my_genomes wiki! 
   
   The pipeline is designed for:
   
