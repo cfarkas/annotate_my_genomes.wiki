@@ -27,6 +27,7 @@ sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
 # sudo apt-get install python3-apt
 
 sudo apt-get update
+sudo apt-get install gfortran # installing gfortran
 sudo apt-get install gcc-6 g++-6 -y
 sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-6 60 --slave /usr/bin/g++ g++ /usr/bin/g++-6
 
@@ -53,13 +54,11 @@ sudo cp stringtie /usr/local/bin/
 ### (4) Obtaining and installing gffcompare and gffread
 
 ```
+# In the same directory, do
 git clone https://github.com/gpertea/gclib
 git clone https://github.com/gpertea/gffcompare
 git clone https://github.com/gpertea/gffread
-cd gclib
-make release
-cd ..
-cd gffcompare
+cd gffcompare  
 make release
 sudo cp gffcompare trmap /usr/local/bin/
 cd ..
@@ -76,12 +75,11 @@ cd ..
 # To remove older ncbi-blast+ binaries from your system 
 sudo apt-get remove ncbi-blast+
 
-# Installing ncbi-blast+ version 2.9.0
-
-wget ftp://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/ncbi-blast-2.9.0+-x64-linux.tar.gz
-tar -xzvf ncbi-blast-2.9.0+-x64-linux.tar.gz
-rm ncbi-blast-2.9.0+-x64-linux.tar.gz
-cd ncbi-blast-2.9.0+/bin/
+# Installing ncbi-blast+ version 2.X.X
+wget ftp://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
+tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar.gz
+rm ncbi-blast-2.X.X+-x64-linux.tar.gz
+cd ncbi-blast-2.X.X+/bin/
 sudo cp * /usr/local/bin/ 
 ```
 ### (6) Installing GMAP genomic aligner program 
@@ -108,6 +106,9 @@ install Parallel::ForkManager
 install BioPerl
 quit
 
+## debian requirements
+sudo apt-get install libcurl4 libcurl4-openssl-dev -y
+
 # Installing KmerInShort 
 
 git clone --recursive https://github.com/rizkg/KmerInShort
@@ -127,6 +128,9 @@ sudo cp fasta_ushuffle /usr/local/bin/
 ### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
+# Debian requirement
+sudo apt-get install -y libbz2-dev 
+# Installation
 wget https://github.com/samtools/htslib/releases/download/1.10.2/htslib-1.10.2.tar.bz2
 bzip2 -d htslib-1.10.2.tar.bz2
 tar -xvf htslib-1.10.2.tar
@@ -191,11 +195,11 @@ samtools bam2fq m54027_190807_082031.subreads.bam > reads.fastq
 # Download Gallus gallus v6 fasta file (use genome-download program from this repository, located in ./bin folder)
 ./genome-download galGal6
 
-# Aligning with minimap2
-minimap2 -ax splice galGal6.fa reads.fastq > aln_galGal6.sam -t 30
-samtools view -S -b aln_galGal6.sam -@ 30 > aln_galGal6.bam
-samtools sort aln_galGal6.bam -@ 30 > aln_galGal6.sorted.bam
-samtools index aln_galGal6.sorted.bam -@ 30
+# Aligning with minimap2, using 15 threads
+minimap2 -ax splice galGal6.fa reads.fastq > aln_galGal6.sam -t 15
+samtools view -S -b aln_galGal6.sam -@ 15 > aln_galGal6.bam
+samtools sort aln_galGal6.bam -@ 15 > aln_galGal6.sorted.bam
+samtools index aln_galGal6.sorted.bam -@ 15
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (-L: long read settings)
 stringtie -p 1 -L -v -a 4 -o transcripts.gtf aln_galGal6.sorted.bam
@@ -208,17 +212,17 @@ wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/downloads/hisat2-2.0.4-Linux_x86_
 unzip hisat2-2.0.4-Linux_x86_64.zip
 sudo cp hisat2-2.0.4/hisat2* /usr/local/bin/
 
-# build hisat2 index
-hisat2-build galGal6.fa -p 40 ./galGal6
+# build hisat2 index with 15 threads
+hisat2-build galGal6.fa -p 15 ./galGal6
 
-# align short illumina reads agains galGal6 genome from USCS, using 30 threads
-hisat2 -x ./galGal6 -p 30 -1 41-A3_S1_R1_001.fastq.gz -2 41-A3_S1_R2_001.fastq.gz | samtools view -bS - > 41.bam
+# align short illumina reads agains galGal6 genome from USCS, using 15 threads
+hisat2 -x ./galGal6 -p 15 -1 41-A3_S1_R1_001.fastq.gz -2 41-A3_S1_R2_001.fastq.gz | samtools view -bS - > 41.bam
 
-# merge with PacBio alignments (aln_galGal6.bam) with illumina alignments (41.bam), using 30 threads:
-samtools merge PacBio_Illumina_merged.bam aln_galGal6.bam 41.bam -@ 30 -f
+# merge with PacBio alignments (aln_galGal6.bam) with illumina alignments (41.bam), using 15 threads:
+samtools merge PacBio_Illumina_merged.bam aln_galGal6.bam 41.bam -@ 15 -f
 
-# Sort and Index
-samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 30
+# Sort and Index, using 15 threads
+samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 15
 samtools index PacBio_Illumina_merged.sorted.bam
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
@@ -234,15 +238,15 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 
 (Optional) Edit NCPUS value in gawn_config.sh file in "genome_1" folder. Default is 10
 
-- For mouse assembly using "target.gtf" in genome_1 folder, using 30 threads for cpu processing:
+- For mouse assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
 ./genome-download mm10
-./annotate-my-genomes target.gtf mm10.gtf mm10.fa 30
+./annotate-my-genomes target.gtf mm10.gtf mm10.fa 15
 ```
-- For rabbit assembly using "target.gtf" in genome_1 folder, using 30 threads for cpu processing:
+- For rabbit assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
 ./genome-download oryCun2
-./annotate-my-genomes target.gtf oryCun2.gtf oryCun2.fa 30
+./annotate-my-genomes target.gtf oryCun2.gtf oryCun2.fa 15
 ```
 ## Adding NCBI annotations
 Users can add annotations from NCBI by using the three outputs from ./genome-download program by using ./add-ncbi-annotation. 
@@ -251,8 +255,8 @@ As example, the pipeline will work as follows (chicken assembly, inside test fol
 # Downloading galGal6 genome and correspondent UCSC/NCBI GTF annotations
 ./genome-download galGal6
 
-# Running the pipeline on StringTie.gtf, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 30 threads for processing:
-./add-ncbi-annotation StringTie.gtf galGal6_ncbiRefSeq.gtf galGal6.gtf galGal6.fa 30
+# Running the pipeline on StringTie.gtf, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 15 threads for processing:
+./add-ncbi-annotation StringTie.gtf galGal6_ncbiRefSeq.gtf galGal6.gtf galGal6.fa 15
 ```
 final_annotated.gtf (located in output_files_NCBI) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
@@ -267,15 +271,15 @@ As example, we will obtain high-quality IsoSeq transcripts (polished.hq.fasta) f
 # Activate conda enviroment
 conda activate anaCogent5.2
 
-# Consensus sequences from IsoSeq raw reads using 30 threads
-ccs subreads.bam ccs.bam --noPolish --minPasses 1 -j 30
+# Consensus sequences from IsoSeq raw reads using 15 threads
+ccs subreads.bam ccs.bam --noPolish --minPasses 1 -j 15
 
 # bam to fastq conversion of ccs reads
 samtools bam2fq ccs.bam > ccs.fastq
 
 # Cluster and Polishing ccs reads to obtain high-quality transcripts
-isoseq3 cluster ccs.bam unpolished.bam -j 30
-isoseq3 polish unpolished.transcriptset.xml subreads.bam polished.bam -j 30
+isoseq3 cluster ccs.bam unpolished.bam -j 15
+isoseq3 polish unpolished.transcriptset.xml subreads.bam polished.bam -j 15
 mkdir final_sequences
 cp polished.hq.fasta.gz polished.lq.fasta.gz polished.hq.fastq.gz polished.lq.fastq.gz ./final_sequences/
 
@@ -289,8 +293,8 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 # Downloading galGal6 genome and correspondent UCSC/NCBI GTF annotations
 ./genome-download galGal6
 
-# Running the pipeline on polished.hq.fasta, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 30 threads for processing:
-./annotate-IsoSeq ccs.fastq galGal6_ncbiRefSeq.gtf galGal6.gtf galGal6.fa 30
+# Running the pipeline on polished.hq.fasta, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 15 threads for processing:
+./annotate-IsoSeq ccs.fastq galGal6_ncbiRefSeq.gtf galGal6.gtf galGal6.fa 15
 ```
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
@@ -491,8 +495,8 @@ agat_sp_extract_sequences.pl -g augustus.gff3 -f novel-transcripts-coding.fa -o 
 # making blast database
 makeblastdb -in 9031.fasta -dbtype 'prot' -out 9031
 
-# Blasting protein sequences (using 20 threads, max targets= 1, output format=xml)
-blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-transcripts-coding-prot.fa -num_threads 20 -outfmt 5
+# Blasting protein sequences (using 15 threads, max targets= 1, output format=xml)
+blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-transcripts-coding-prot.fa -num_threads 15 -outfmt 5
 
 # Parsing blast results (min_identity 90, min_alignment_length 100). Thanks to: https://github.com/sandyjmacdonald
 git clone https://github.com/sandyjmacdonald/blast_parser.git  # requires BioPython installed. 
