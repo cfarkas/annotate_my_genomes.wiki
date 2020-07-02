@@ -174,8 +174,8 @@ make install                                    # Install
 See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
 
 ```
-conda install -c r r-base   # for the latest R version
-conda install r-base=3.6.3  # for an specific R version
+conda install -c conda-forge r-base   # for the latest R version (4.0.2)
+conda install r-base=3.6.3            # for an specific R version
 ```
 
 The following R packages are required for the script usages:
