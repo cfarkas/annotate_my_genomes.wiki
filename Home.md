@@ -168,7 +168,7 @@ make test                                       # Test
 make install                                    # Install
 ```
 
-# 2) Dependences installation (Optional, to run all the downstream analysis):
+# 2) Dependences installation (Optional, for running all the downstream analysis):
 
 ### (1) Obtaining and installing R (>=3.6.0) and associated packages
 See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
