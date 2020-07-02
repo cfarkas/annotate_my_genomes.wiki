@@ -247,13 +247,7 @@ tar -xvf seqkit_linux_386.tar
 sudo cp seqkit /usr/local/bin/
 ```
 
-### (5) Obtaining and Installing BEDTools
-Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
-```
-sudo apt-get install bedtools
-```
-
-### (6) Installing rnaQUAST
+### (5) Installing rnaQUAST
 A software designed for quality evaluation and assessment of de novo transcriptome assemblies. For information, please visit http://cab.spbu.ru/software/rnaquast/ . Install can be resolved via bioconda: 
 
 ```
@@ -262,12 +256,12 @@ conda install -c bioconda rnaquast
 rnaQUAST.py --test
 ```
 
-### (7) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
+### (6) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
 Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
 ```
 sudo apt-get install emboss
 ```
-### (8) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
+### (7) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
 Description can be found at the webpage: http://www.clustal.org/omega/. A way to install it can be the following:
 ```
 sudo apt-get install clustalo
