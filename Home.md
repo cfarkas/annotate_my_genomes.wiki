@@ -172,7 +172,7 @@ make install                                    # Install
 ## Optional Dependences (to run all the downstream analysis):
 
 ### (1) Obtaining and installing R (>=3.6.0) and associated packages
-See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
+See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with newer Ubuntu distributions must upgrade R. A way to accomplish this can be through conda:
 
 ```
 conda config --set channel_priority false        # To make conda install the newest version of a package
@@ -180,6 +180,23 @@ conda config --prepend channels conda-forge      # adding conda-forge package
 conda install r-base=4.0.2                       # for the latest R version, through conda-forge channel (4.0.2)
 conda install r-base=3.6.3                       # for an specific R version
 ```
+or via ubuntu packages, removing old R distributions and adding a newer R repository
+
+```
+# Removing R from system
+sudo apt-get remove r-base-core
+
+# Editing sources.list 
+sudo su
+echo "deb https://cloud.r-project.org/bin/linux/ubuntu xenial-cran35/" >> /etc/apt/sources.list
+sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys E084DAB9
+
+# Installing R (version 3.6.3)
+sudo apt update; sudo apt install r-base
+exit
+R
+```
+will install R version 3.6.3 (2020-02-29) -- "Holding the Windsock"
 
 The following R packages are required for the script usages:
 - car >=3.5.0       
