@@ -75,7 +75,8 @@ cd ..
 sudo apt-get remove ncbi-blast+
 
 # Installing ncbi-blast+ version 2.X.X
-wget ftp://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
+wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
+# In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 09:57  225M
 tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar.gz
 rm ncbi-blast-2.X.X+-x64-linux.tar.gz
 cd ncbi-blast-2.X.X+/bin/
@@ -98,15 +99,16 @@ sudo apt-get install bedtools
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
+## debian requirements
+sudo apt-get install libcurl4 libcurl4-openssl-dev -y
+sudo apt-get install libxml-dom-xpath-perl
+
 ## Perl Requirements: Parallel and BioPerl (with sudo privileges)
 
 sudo perl -MCPAN -e shell
 install Parallel::ForkManager
 install BioPerl
 quit
-
-## debian requirements
-sudo apt-get install libcurl4 libcurl4-openssl-dev -y
 
 # Installing KmerInShort 
 
@@ -211,16 +213,11 @@ R
 # car
 install.packages("car")
 
-# edgeR
+# edgeR and EnhancedVolcano packages can be installed via Bioconductor
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 
 BiocManager::install("edgeR")
-
-# EnhancedVolcano
-if (!requireNamespace("BiocManager", quietly = TRUE))
-    install.packages("BiocManager")
-
 BiocManager::install("EnhancedVolcano")
 ```
 
