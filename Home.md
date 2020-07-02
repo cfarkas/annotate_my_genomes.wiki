@@ -13,7 +13,8 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 - Assign to each transcripts and genes gene ontology terms (GO) and output formatted tables compatibles with WEGO annotation server: (http://wego.genomics.org.cn/). 
 - Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. 
 
-# 1) Dependences installation (Mandatory):
+# 1) Dependences installation 
+## Mandatory Dependences:
 
 ### (1) gcc and g++ compilers, version >= 6 
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers as follows: 
@@ -168,7 +169,7 @@ make test                                       # Test
 make install                                    # Install
 ```
 
-# 2) Dependences installation (Optional, for running all the downstream analysis):
+## Optional Dependences (to run all the downstream analysis):
 
 ### (1) Obtaining and installing R (>=3.6.0) and associated packages
 See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
@@ -255,7 +256,7 @@ Description can be found at the webpage: http://www.clustal.org/omega/. A way to
 sudo apt-get install clustalo
 ```
 
-# 3) Obtaining StringTie GTF file for annotation. 
+# 2) Obtaining StringTie GTF file for annotation. 
 ### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
 #### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
@@ -308,7 +309,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
-# 4) Usage examples
+# 3) Usage examples
 
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
@@ -375,7 +376,7 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
 #
-## 5) Downstream analysis using outputs:
+## 4) Downstream analysis using outputs:
 
 ### (1) Gene quantification procedure examples using output GTF file (final_annotated.gtf):
 - Install HTSeq-count: (please see https://htseq.readthedocs.io/en/release_0.11.1/index.html)
