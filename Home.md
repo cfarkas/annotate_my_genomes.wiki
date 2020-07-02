@@ -13,7 +13,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 - Assign to each transcripts and genes gene ontology terms (GO) and output formatted tables compatibles with WEGO annotation server: (http://wego.genomics.org.cn/). 
 - Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. 
 
-# 1) Dependences installation:
+# 1) Dependences installation (Mandatory):
 
 ### (1) gcc and g++ compilers, version >= 6 
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers as follows: 
@@ -168,18 +168,94 @@ make test                                       # Test
 make install                                    # Install
 ```
 
-### (11) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
+# 2) Dependences installation (Optional, to run all the downstream analysis):
+
+### (1) Obtaining and installing R (>=3.6.0) and associated packages
+See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
+
+```
+conda install -c r r-base   # for the latest R version
+conda install r-base=3.6.3  # for an specific R version
+```
+
+The following R packages are required for the script usages:
+- car >=3.5.0       
+- edgeR
+- EnhancedVolcano
+
+```
+# car
+install.packages("car")
+
+# edgeR
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("edgeR")
+
+# EnhancedVolcano
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("EnhancedVolcano")
+```
+
+### (2) Installing Salmon
+Salmon is a ultra-fast transcript quantification tool of RNA-seq data. More information about install can be found here: https://salmon.readthedocs.io/en/latest/. This tool can be installed through bioconda as follows:
+
+```
+conda config --add channels conda-forge
+conda config --add channels bioconda
+conda create -n salmon salmon
+```
+This will install the latest salmon in its own conda environment. The environment can then be activated via:
+
+```
+conda activate salmon
+```
+
+### (3) Installing prinseq
+PRINSEQ. PReprocessing and INformation of SEQuence data can be installed from here: http://prinseq.sourceforge.net/ or through bioconda as follwows:
+```
+conda install -c bioconda prinseq
+```
+
+### (4) Installing seqkit
+SeqKit - a cross-platform and ultrafast toolkit for FASTA/Q file manipulation (https://bioinf.shenwei.me/seqkit/) can be installed from repository as follows:
+```
+wget https://github.com/shenwei356/seqkit/releases/download/v0.12.1/seqkit_linux_386.tar.gz
+gunzip seqkit_linux_386.tar.gz
+tar -xvf seqkit_linux_386.tar
+sudo cp seqkit /usr/local/bin/
+```
+
+### (5) Obtaining and Installing BEDTools
+Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
+```
+sudo apt-get install bedtools
+```
+
+### (6) Installing rnaQUAST
+A software designed for quality evaluation and assessment of de novo transcriptome assemblies. For information, please visit http://cab.spbu.ru/software/rnaquast/ . Install can be resolved via bioconda: 
+
+```
+conda install -c bioconda rnaquast
+# Testing installation
+rnaQUAST.py --test
+```
+
+### (7) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
 Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
 ```
 sudo apt-get install emboss
 ```
-### (12) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
+### (8) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
 Description can be found at the webpage: http://www.clustal.org/omega/. A way to install it can be the following:
 ```
 sudo apt-get install clustalo
 ```
 
-# 2) Obtaining StringTie GTF file for annotation. 
+# 3) Obtaining StringTie GTF file for annotation. 
 ### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
 #### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
@@ -232,7 +308,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
-# 3) Usage examples
+# 4) Usage examples
 
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
@@ -299,7 +375,7 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
 #
-## 4) Downstream analysis using outputs:
+## 5) Downstream analysis using outputs:
 
 ### (1) Gene quantification procedure examples using output GTF file (final_annotated.gtf):
 - Install HTSeq-count: (please see https://htseq.readthedocs.io/en/release_0.11.1/index.html)
@@ -529,6 +605,173 @@ perl ./get_homologues/get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 2
 ``` 
 Folder inside "chicken_vs_human_est_homologues" new folder will contain the results. 
 
-### More Scenarios?
+### (6) Plotting transcript GC content.
 
-To see more examples, please visit and clone https://github.com/cfarkas/annotate_my_genomes_examples.git
+In a folder, place 
+- plot_transcriptsGC.sh script (provided in this repo)
+- plot_transcriptGC.R script (provided in this repo)
+- transcripts.gtf (obtained with StringTie, not with annotate_my_genomes pipeline)
+- genome.fasta
+
+and execute in a terminal (in this example, using chicken genome):
+
+```
+bash plot_transcriptsGC.sh final_annotated.gtf galGal6.fa
+```
+File with the plot of all transcripts is called "transcript_GC_content.pdf" and GC_nuc file with contain all AT/GC content per transcript. 
+
+
+### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
+Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA and 7-day RNA obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
+
+- bam files (to obtain these files, see https://github.com/cfarkas/annotate_my_genomes#1-alignment-of-long-sequencing-reads-using-minimap-aligner-eg-against-galgal6-genome-using-30-threads-you-can-use-gmap-as-well)
+- merged.fixed.gtf file (obtained with annotate_my_genomes pipeline)
+
+and execute in a terminal: 
+
+```
+htseq-count -t transcript --stranded=no --format bam HH23.bam HH30.bam final_annotated.gtf > gene_counts
+```
+
+This file is present in this repo and you can test it. After this, open a terminal and type:
+
+```
+# Open R
+R
+data <- read.table("gene_counts", header=F)
+data1 <- data[,-1]
+rownames(data1) <- data[,1]
+colnames(data1) <- c("4d","7d")
+head(data1)
+
+##### Differential expression #####
+
+library(edgeR)
+library(EnhancedVolcano)
+
+d <- DGEList(counts=data1, group=c(1,2), lib.size=colSums(data1))
+bcv <- 0.2
+et <- exactTest(d, dispersion=bcv^2)
+out <- topTags(et, n=Inf, adjust.method="BH")
+keep <- out$table$FDR <= 0.05 & abs(out$table$logFC) >= 0.5
+out[keep,]
+write.table(out, file = "edgeR-4d_vs_7d.csv", sep = ",", col.names = NA, qmethod = "double")
+
+##### Plotting #####
+pdf("DEGs_plotting.pdf", height=11, width=15)
+EnhancedVolcano(out$table,
+  lab = rownames(out$table),
+  x = 'logFC',
+  y = 'FDR',
+  xlim = c(-8, 8),
+  title = 'HH23 versus HH30',
+  pCutoff = 10e-04,
+  FCcutoff = 3,
+  transcriptLabSize = 4.0,
+  transcriptPointSize = 2.0)
+dev.off()
+```
+edgeR-4d_vs_7d.csv file contain list of DEGs with adjusted-p-value and DEGs_plotting.pdf contain the relevant plot. To see parameter explanation of EnhancedVolcano, see this page: https://bioconductor.org/packages/release/bioc/vignettes/EnhancedVolcano/inst/doc/EnhancedVolcano.html
+
+
+## (8) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+
+In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
+
+```
+# BASH
+htseq-count -t transcript --stranded=no --format bam E12_1.bam E12_2.bam E12_3.bam E16_1.bam E16_2.bam E16_3.bam final_annotated.gtf > gene_counts
+
+# Open R
+R
+data <- read.table("gene_counts_GSE114129", header=F)
+data1 <- data[,-1]
+rownames(data1) <- data[,1]
+colnames(data1) <- c("E12_1","E12_2","E12_3","E16_1","E16_2","E16_3")
+head(data1)
+
+##### Differential expression #####
+
+library(edgeR)
+library(EnhancedVolcano)
+
+d <- DGEList(counts=data1, group=c(1,1,1,2,2,2), lib.size=colSums(data1))
+d <- estimateCommonDisp(d)
+d <- estimateTagwiseDisp(d)
+et <- exactTest(d)
+out <- topTags(et, n=Inf, adjust.method="BH")
+keep <- out$table$FDR <= 0.05 & abs(out$table$logFC) >= 0.5
+out[keep,]
+write.table(out, file = "edgeR-12_vs_16.csv", sep = ",", col.names = NA, qmethod = "double")
+
+##### Plotting #####
+pdf("DEGs_plotting.pdf", height=11, width=15)
+EnhancedVolcano(out$table,
+  lab = rownames(out$table),
+  x = 'logFC',
+  y = 'FDR',
+  xlim = c(-8, 8),
+  title = 'E12 versus E16',
+  pCutoff = 10e-04,
+  FCcutoff = 1.5,
+  transcriptLabSize = 4.0,
+  transcriptPointSize = 2.0)
+dev.off()
+```
+
+## (9) Ex90N50 value of my transcriptome:
+
+By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
+
+1) Use salmon to quantify reads mapped to each transcriptome:
+```
+# Activate proper conda enviroment
+conda activate salmon
+#
+salmon index -t NCBI_transcripts.fa -i NCBI_index -p 40
+salmon quant -i ./NCBI_index/ -l A -1 forward.illumina.fastq.gz -2 reverse.illumina.fastq.gz -o NCBI_quantification
+```
+2) Then, to find the transcripts that accounts the 90% of the expressed transcriptomes do:
+
+```
+cd NCBI_quantification/
+sort -k 5 -nr quant.sf > sorted
+awk 'NR==FNR{a = a + $5;next} {c = ($5/a)*100;print $1"\t"$5"\t"c }' sorted sorted > percentages
+awk '{s+=$3} END {print s}' percentages
+awk '\
+    BEGIN { \
+        s = 0; \
+    } \
+    { \
+        s += $3; \
+        if (s >= 90) { \
+            print $0; \
+            exit; \
+        } \
+    }' percentages
+```
+The latter will output the last transcript that should be account for Ex90N50 calculation. In example:  
+
+```
+STRG.10135.3    1675.780        0.00157262
+```
+Third column of this line (0.00157262) can be used to filter 90% of the expressed transcriptome as follows:  
+```
+awk '$3>=0.00157262 {print $1}' percentages > percentages_filtered
+```
+3) Last, intersect transcriptome (fasta) with "percentages_filtered" file and calculate N50 as follows:
+```
+seqkit fx2tab NCBI_transcripts.fa > NCBI_transcripts.tab
+grep -w -F -f percentages_filtered NCBI_transcripts.tab > transcripts_filtered.tab
+seqkit tab2fx transcripts_filtered.tab > Ex90N50.fa
+prinseq-lite.pl -fasta Ex90N50.fa -stats_all
+```
+N50 value (in this case Ex90N50) will be reported along with other statistics. 
+
+
+### (10) rnaQUAST evaluation of my transcriptome:
+rnaQUAST analysis (https://github.com/ablab/rnaquast) will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) againts reference genome (i.e. galGal6.fa) and reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#usage-examples.
+```
+rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
+```
+"comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
