@@ -36,7 +36,7 @@ sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-6 60 --slave /u
 g++ --version
 gcc --version
 ```
-### (2) Obtaining and installing Anaconda 
+### (2) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
 ```
 apt-get install libgl1-mesa-glx libegl1-mesa libxrandr2 libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2 libxi6 libxtst6
 wget https://repo.anaconda.com/archive/Anaconda3-2020.02-Linux-x86_64.sh
@@ -175,8 +175,10 @@ make install                                    # Install
 See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with older Ubuntu distributions must upgrade R. The preferred way to accomplish this can be through conda:
 
 ```
-conda install -c conda-forge r-base   # for the latest R version (4.0.2)
-conda install r-base=3.6.3            # for an specific R version
+conda config --set channel_priority false        # To make conda install the newest version of a package
+conda config --prepend channels conda-forge      # adding conda-forge package
+conda install r-base=4.0.2                       # for the latest R version, through conda-forge channel (4.0.2)
+conda install r-base=3.6.3                       # for an specific R version
 ```
 
 The following R packages are required for the script usages:
@@ -609,8 +611,8 @@ Folder inside "chicken_vs_human_est_homologues" new folder will contain the resu
 ### (6) Plotting transcript GC content.
 
 In a folder, place 
-- plot_transcriptsGC.sh script (provided in this repo)
-- plot_transcriptGC.R script (provided in this repo)
+- plot_transcriptsGC.sh script (provided in this repo, in folder ./data_examples)
+- plot_transcriptGC.R script (provided in this repo, in folder ./data_examples)
 - transcripts.gtf (obtained with StringTie, not with annotate_my_genomes pipeline)
 - genome.fasta
 
@@ -623,7 +625,7 @@ File with the plot of all transcripts is called "transcript_GC_content.pdf" and 
 
 
 ### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
-Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA and 7-day RNA obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
+Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
 
 - bam files (to obtain these files, see https://github.com/cfarkas/annotate_my_genomes#1-alignment-of-long-sequencing-reads-using-minimap-aligner-eg-against-galgal6-genome-using-30-threads-you-can-use-gmap-as-well)
 - merged.fixed.gtf file (obtained with annotate_my_genomes pipeline)
