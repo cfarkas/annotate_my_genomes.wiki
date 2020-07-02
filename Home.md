@@ -375,8 +375,8 @@ As example, the pipeline will work as with ccs.fastq reads (chicken assembly, in
 ```
 final_annotated.gtf (located in output_files_IsoSeq) will contained the merged NCBI-updated annotation (in UCSC coordinates)
 
-#
-## 4) Downstream analysis using outputs:
+
+# 4) Downstream analysis using outputs:
 
 ### (1) Gene quantification procedure examples using output GTF file (final_annotated.gtf):
 - Install HTSeq-count: (please see https://htseq.readthedocs.io/en/release_0.11.1/index.html)
