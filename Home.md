@@ -126,6 +126,24 @@ sudo cp ushuffle /usr/local/bin/
 sudo cp fasta_ushuffle /usr/local/bin/
 ```
 
+Clone the FEELnc git and install it
+
+```
+git clone https://github.com/tderrien/FEELnc.git
+cd FEELnc
+# Export PERL5LIB and FEELNCPATH variables
+export FEELNCPATH=${PWD}
+export PERL5LIB=$PERL5LIB:${FEELNCPATH}/lib/ #order is important to avoid &Bio::DB::IndexedBase::_strip_crnl error with bioperl >=v1.7
+export PATH=$PATH:${FEELNCPATH}/scripts/
+export PATH=$PATH:${FEELNCPATH}/utils/
+
+# for LINUX
+#----------
+export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
+# or
+cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
+```
+
 ### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
@@ -148,7 +166,7 @@ sudo cp samtools /usr/local/bin/
 wget https://github.com/samtools/samtools/releases/download/1.10/samtools-1.10.tar.bz2
 wget https://github.com/samtools/bcftools/releases/download/1.10.2/bcftools-1.10.2.tar.bz2
 ```
-
+And installed as htslib. 
 Then in a terminal type
 >samtools
 
@@ -158,16 +176,9 @@ to check 1.10 version (using htslib v1.10)
 For more information, please visit: https://github.com/NBISweden/AGAT
 ```
 # Install through bioconda recipe:
-conda install agat
+conda install -c bioconda agat
 
-# Standard install
-git clone https://github.com/NBISweden/AGAT.git # Clone AGAT
-cd AGAT                                         # move into AGAT folder
-perl Makefile.PL                                # Check all the dependencies*
-make                                            # Compile
-make test                                       # Test
-make install                                    # Install
-```
+# Standard install: https://github.com/NBISweden/AGAT#old-school---manually
 
 ## Optional Dependences (to run all the downstream analysis):
 
