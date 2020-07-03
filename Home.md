@@ -76,7 +76,7 @@ sudo apt-get remove ncbi-blast+
 
 # Installing ncbi-blast+ version 2.X.X
 wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
-# In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 09:57  225M
+# In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 version
 tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar.gz
 rm ncbi-blast-2.X.X+-x64-linux.tar.gz
 cd ncbi-blast-2.X.X+/bin/
@@ -95,7 +95,17 @@ Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/
 sudo apt-get install bedtools
 ```
 
-### (8) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
+### (8) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
+For more information, please visit: https://github.com/NBISweden/AGAT
+```
+# Install through bioconda recipe:
+conda install -c bioconda agat
+conda install perl-bioperl perl-clone perl-graph perl-lwp-simple perl-statistics-r perl-json perl-carp perl-sort-naturally perl-file-share perl-file-sharedir-install
+
+# Standard install: https://github.com/NBISweden/AGAT#old-school---manually
+```
+
+### (9) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
@@ -144,7 +154,7 @@ export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
 cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 ```
 
-### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
+### (10) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
 # Debian requirement
@@ -172,13 +182,6 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
-### (10) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
-For more information, please visit: https://github.com/NBISweden/AGAT
-```
-# Install through bioconda recipe:
-conda install -c bioconda agat
-
-# Standard install: https://github.com/NBISweden/AGAT#old-school---manually
 
 ## Optional Dependences (to run all the downstream analysis):
 
