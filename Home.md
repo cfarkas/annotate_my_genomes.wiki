@@ -98,11 +98,19 @@ sudo apt-get install bedtools
 ### (8) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
 ```
-# Install through bioconda recipe:
-conda install -c bioconda agat
-conda install perl-bioperl perl-clone perl-graph perl-lwp-simple perl-statistics-r perl-json perl-carp perl-sort-naturally perl-file-share perl-file-sharedir-install
+# debian requirements
+sudo apt install libbio-perl-perl libclone-perl libgraph-perl liblwp-useragent-determined-perl libstatistics-r-perl libjson-perl libcarp-clan-perl libsort-naturally-perl libfile-share-perl libfile-sharedir-perl libfile-sharedir-install-perl libexpat1-dev cpanminus bioperl
 
-# Standard install: https://github.com/NBISweden/AGAT#old-school---manually
+# Perl requirements
+sudo cpanm install XML::Parser::PerlSAX Bio::Perl Clone Graph::Directed LWP::UserAgent Statistics::R JSON Carp Sort::Naturally File::Share File::ShareDir::Install Bio::Tools::GFF module Bio::DB::Fasta Bio::DB::Taxonomy Bio::Ontology::OntologyEngineI Bio::OntologyIO::obo Bio::Seq Bio::SeqIO Bio::Tools::CodonTable --force
+
+# Installing AGAT
+git clone https://github.com/NBISweden/AGAT.git # Clone AGAT
+cd AGAT                                         # move into AGAT folder
+perl Makefile.PL                                # Check all the dependencies*
+make                                            # Compile
+make test                                       # Test
+sudo make install                               # Install
 ```
 
 ### (9) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
