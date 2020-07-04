@@ -109,6 +109,12 @@ sudo apt-get install bedtools
 
 ### (9) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
+
+The the easiest way can be done via conda:
+```
+conda install -c bioconda agat
+```
+## Standard install:
 ```
 # debian requirements
 sudo apt install libbio-perl-perl libclone-perl libgraph-perl liblwp-useragent-determined-perl libstatistics-r-perl libjson-perl libcarp-clan-perl libsort-naturally-perl libfile-share-perl libfile-sharedir-perl libfile-sharedir-install-perl libexpat1-dev cpanminus bioperl
