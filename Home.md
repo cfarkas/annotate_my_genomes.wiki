@@ -114,7 +114,7 @@ The the easiest way can be done via conda:
 ```
 conda install -c bioconda agat
 ```
-## Standard install:
+Standard install:
 ```
 # debian requirements
 sudo apt install libbio-perl-perl libclone-perl libgraph-perl liblwp-useragent-determined-perl libstatistics-r-perl libjson-perl libcarp-clan-perl libsort-naturally-perl libfile-share-perl libfile-sharedir-perl libfile-sharedir-install-perl libexpat1-dev cpanminus bioperl
