@@ -34,7 +34,15 @@ sudo apt-get install gfortran # installing gfortran
 g++ --version
 gcc --version
 
-### (2) Installing parallel library
+### (2) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
+```
+apt-get install libgl1-mesa-glx libegl1-mesa libxrandr2 libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2 libxi6 libxtst6
+wget https://repo.anaconda.com/archive/Anaconda3-2020.02-Linux-x86_64.sh
+chmod 755 Anaconda3-2020.02-Linux-x86_64.sh
+./Anaconda3-2020.02-Linux-x86_64.sh
+```
+
+### (3) Installing parallel library
 
 via Ubuntu/debian repository:
 ```
@@ -45,16 +53,18 @@ via conda (conda-forge channel):
 conda install -c conda-forge parallel
 ```
 
+### (4) Installing cufflinks: Transcriptome assembly and differential expression analysis for RNA-Seq
+
+via Ubuntu/debian repository:
 ```
-### (3) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
+sudo apt-get install -y cufflinks
 ```
-apt-get install libgl1-mesa-glx libegl1-mesa libxrandr2 libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2 libxi6 libxtst6
-wget https://repo.anaconda.com/archive/Anaconda3-2020.02-Linux-x86_64.sh
-chmod 755 Anaconda3-2020.02-Linux-x86_64.sh
-./Anaconda3-2020.02-Linux-x86_64.sh
+via conda (bioconda channel):
+```
+conda install -c bioconda cufflinks
 ```
 
-### (4) Obtaining and installing StringTie (v2.0 release needed)
+### (5) Obtaining and installing StringTie (v2.0 release needed)
 
 ```
 git clone https://github.com/gpertea/stringtie
@@ -62,7 +72,7 @@ cd stringtie
 make release
 sudo cp stringtie /usr/local/bin/
 ```
-### (5) Obtaining and installing gffcompare and gffread
+### (6) Obtaining and installing gffcompare and gffread
 
 ```
 # In the same directory, do
@@ -79,14 +89,14 @@ sudo cp gffread /usr/local/bin/
 cd ..
 ```
 
-### (6) Installing up-to-date ncbi-blast+ version (v2.9.0)
+### (7) Installing up-to-date ncbi-blast+ version (v2.9.0)
 #### If you have ncbi-blast+ version > 2.7 is OK, older binaries also work, but GAWN pipeline strongly recommends > v2.7.1+
 
 ```
 # To remove older ncbi-blast+ binaries from your system 
 sudo apt-get remove ncbi-blast+
 
-# Installing ncbi-blast+ version 2.X.X
+# Installing ncbi-blast+ version > 2.7
 wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
 # In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 version
 tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar.gz
@@ -94,20 +104,20 @@ rm ncbi-blast-2.X.X+-x64-linux.tar.gz
 cd ncbi-blast-2.X.X+/bin/
 sudo cp * /usr/local/bin/ 
 ```
-### (7) Installing GMAP genomic aligner program 
+### (8) Installing GMAP genomic aligner program 
 #### (for documentation, please see http://research-pub.gene.com/gmap/)
 
 ```
 sudo apt-get install gmap
 ```
 
-### (8) Obtaining and Installing BEDTools
+### (9) Obtaining and Installing BEDTools
 Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
 ```
 sudo apt-get install bedtools
 ```
 
-### (9) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
+### (10) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
 
 The the easiest way can be done via conda:
@@ -131,7 +141,7 @@ make test                                       # Test
 sudo make install                               # Install
 ```
 
-### (10) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
+### (11) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
@@ -180,7 +190,7 @@ export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
 cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 ```
 
-### (11) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
+### (12) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
 # Debian requirement
