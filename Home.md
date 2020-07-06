@@ -91,7 +91,8 @@ sudo apt-get remove ncbi-blast+
 # Installing ncbi-blast+ version > 2.7
 wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
 # In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 version
-tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar.gz
+gunzip ncbi-blast-2.X.X+-x64-linux.tar.gz
+tar -xzvf ncbi-blast-2.X.X+-x64-linux.tar
 rm ncbi-blast-2.X.X+-x64-linux.tar.gz
 cd ncbi-blast-2.X.X+/bin/
 sudo cp * /usr/local/bin/ 
