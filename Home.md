@@ -18,6 +18,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 
 ### (1) gcc and g++ compilers, version >= 6 
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers as follows: 
+
 ```
 sudo apt-get update 
 sudo apt-get install build-essential software-properties-common -y
@@ -33,6 +34,7 @@ sudo apt-get install gfortran # installing gfortran
 # To check new GCC and G++ versions, do the following: 
 g++ --version
 gcc --version
+```
 
 ### (2) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
 ```
@@ -61,6 +63,7 @@ cd stringtie
 make release
 sudo cp stringtie /usr/local/bin/
 ```
+
 ### (5) Obtaining and installing gffcompare and gffread
 
 ```
