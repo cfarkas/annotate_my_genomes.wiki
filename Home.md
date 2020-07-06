@@ -93,7 +93,7 @@ wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X
 # In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 version
 gunzip ncbi-blast-2.X.X+-x64-linux.tar.gz
 tar -xvf ncbi-blast-2.X.X+-x64-linux.tar
-rm ncbi-blast-2.X.X+-x64-linux.tar.gz
+rm ncbi-blast-2.X.X+-x64-linux.tar
 cd ncbi-blast-2.X.X+/bin/
 sudo cp * /usr/local/bin/ 
 ```
