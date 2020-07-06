@@ -22,14 +22,14 @@ Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus 
 ```
 sudo apt-get update 
 sudo apt-get install build-essential software-properties-common -y
-sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y
 
-## Important: if you have problems with these steps, users may do the following in order to fix it:
+## Important: if you have problems with these steps, python-apt may be re-installed first:
 # sudo apt-get remove python3-apt
 # sudo apt-get install python3-apt
 
 sudo apt-get update
-sudo apt-get install gfortran # installing gfortran
+sudo apt-get install gcc-7 g++-7
+sudo apt-get install gfortran-7
 
 # To check new GCC and G++ versions, do the following: 
 g++ --version
