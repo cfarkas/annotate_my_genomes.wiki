@@ -835,3 +835,93 @@ rnaQUAST analysis (https://github.com/ablab/rnaquast) will challenge the assembl
 rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
 ```
 "comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
+
+
+### (11) Differential exon usage analysis with DEXSeq 
+We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to modify the GTF file and the native DEXSeq script as follows:  
+
+```
+## Obtaining gff file for counting by filtering unstranded transcripts in GTF file
+awk 'BEGIN{OFS="\t"}{if($7!=".") print $0}' final_annotated.gtf > filtered.gtf
+
+## Obtaining DEXSeq script for counting
+wget https://bioconductor.org/packages/release/bioc/src/contrib/DEXSeq_1.34.0.tar.gz
+gunzip DEXSeq_1.34.0.tar.gz
+tar -xvf DEXSeq_1.34.0.tar
+
+# Modify the following in ./DEXSeq/inst/python_scripts/dexseq_prepare_annotation.py as follows: 
+f.attr['gene_id'] = f.iv.chrom + '_' + f.attr['gene_id'].replace( ":", "_" ) + f.iv.strand
+```
+The modified script is available in this repository. Now we can count genes as follows: 
+
+```
+# Counting Reads with DEXSeq counting script
+
+python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 41.sorted.bam DEXSeq_41.txt --format=bam
+python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 42.sorted.bam DEXSeq_42.txt --format=bam
+python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 71.sorted.bam DEXSeq_71.txt --format=bam
+python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 72.sorted.bam DEXSeq_72.txt --format=bam
+```
+
+The analysis is performed in R by loading the DEXSeq library and the quantified exon files (in .txt format) as follows:
+```
+R
+library(DEXSeq)
+sampleTable = data.frame(row.names = c( "DEXSeq_41.txt", "DEXSeq_42.txt", "DEXSeq_71.txt", "DEXSeq_72.txt"),
+condition = c("HH23", "HH23", "HH30", "HH30"),
+libType = c( "single-end", "single-end", "single-end", "single-end") )
+sampleTable
+suppressPackageStartupMessages( library( "DEXSeq" ) )
+countFiles = list.files(pattern=".txt$", full.names=TRUE)
+
+countFiles
+flattenedFile = list.files(pattern="gff$", full.names=TRUE)
+flattenedFile
+
+dxd = DEXSeqDataSetFromHTSeq(countFiles, sampleData=sampleTable, design= ~ sample + exon + condition:exon, flattenedfile=flattenedFile )
+colData(dxd)
+head( counts(dxd), 5 )
+split( seq_len(ncol(dxd)), colData(dxd)$exon )
+head( featureCounts(dxd), 5 )
+head( rowRanges(dxd), 3 )
+sampleAnnotation( dxd )
+
+dxd = estimateSizeFactors( dxd )
+dxd = estimateDispersions( dxd )
+plotDispEsts( dxd )
+dxd = testForDEU( dxd )
+dxd = estimateExonFoldChanges( dxd, fitExpToVar="condition")
+dxr1 = DEXSeqResults( dxd )
+dxr1
+elementMetadata(dxr1)$description
+table ( dxr1$padj < 0.1 )
+table ( tapply( dxr1$padj < 0.1, dxr1$groupID, any ) )
+write.csv( dxr1, file="HH23_vs_HH30.csv" )
+#to plot, use groupID names#
+
+# For figure 4
+pdf("chr21_CDC42-.pdf", height=6, width=15)
+plotDEXSeq( dxr1, "chr21_CDC42-", legend=TRUE, cex.axis=1.2, cex=1.3, lwd=2 )
+dev.off()
+pdf("chr2_MAP4+.pdf", height=6, width=15)
+plotDEXSeq( dxr1, "chr2_MAP4+", legend=TRUE, cex.axis=1.2, cex=1.3, lwd=2 )
+dev.off()
+
+
+##### Plotting #####
+library(EnhancedVolcano)
+pdf("DEXSeq_HH23_vs_HH30_plotting.pdf", height=16, width=15)
+EnhancedVolcano(dxr1,
+  lab = rownames(dxr1),
+  x = 'log2fold_HH23_HH30',
+  y = 'padj',
+  xlim = c(-8, 8),
+  title = 'HH23 vs HH30',
+  pCutoff = 0.001,
+  FCcutoff = 1,
+  transcriptLabSize = 4.0,
+  transcriptPointSize = 2.0)
+dev.off()
+```
+The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
+
