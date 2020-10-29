@@ -852,15 +852,15 @@ tar -xvf DEXSeq_1.34.0.tar
 # Modify the following in ./DEXSeq/inst/python_scripts/dexseq_prepare_annotation.py as follows: 
 f.attr['gene_id'] = f.iv.chrom + '_' + f.attr['gene_id'].replace( ":", "_" ) + f.iv.strand
 ```
-The modified script is available in this repository. Now we can count genes as follows: 
+The modified script is available in this repository (dexseq_count.py). Now we can count genes as follows: 
 
 ```
 # Counting Reads with DEXSeq counting script
 
-python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 41.sorted.bam DEXSeq_41.txt --format=bam
-python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 42.sorted.bam DEXSeq_42.txt --format=bam
-python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 71.sorted.bam DEXSeq_71.txt --format=bam
-python ./DEXSeq/inst/python_scripts/dexseq_count.py filtered.gff 72.sorted.bam DEXSeq_72.txt --format=bam
+python ./dexseq_count.py filtered.gff 41.sorted.bam DEXSeq_41.txt --format=bam
+python ./dexseq_count.py filtered.gff 42.sorted.bam DEXSeq_42.txt --format=bam
+python ./dexseq_count.py filtered.gff 71.sorted.bam DEXSeq_71.txt --format=bam
+python ./dexseq_count.py filtered.gff 72.sorted.bam DEXSeq_72.txt --format=bam
 ```
 
 The analysis is performed in R by loading the DEXSeq library and the quantified exon files (in .txt format) as follows:
