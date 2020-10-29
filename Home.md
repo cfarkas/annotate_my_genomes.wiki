@@ -838,24 +838,20 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 
 
 ### (11) Differential exon usage analysis with DEXSeq 
-We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to modify the GTF file and the native DEXSeq script as follows:  
+We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
 ## Obtaining gff file for counting by filtering unstranded transcripts in GTF file
 awk 'BEGIN{OFS="\t"}{if($7!=".") print $0}' final_annotated.gtf > filtered.gtf
 
-## Obtaining DEXSeq script for counting
-wget https://bioconductor.org/packages/release/bioc/src/contrib/DEXSeq_1.34.0.tar.gz
-gunzip DEXSeq_1.34.0.tar.gz
-tar -xvf DEXSeq_1.34.0.tar
-
-# Modify the following in ./DEXSeq/inst/python_scripts/dexseq_prepare_annotation.py as follows: 
-f.attr['gene_id'] = f.iv.chrom + '_' + f.attr['gene_id'].replace( ":", "_" ) + f.iv.strand
+## Obtaining GFF script for counting
+python dexseq_prepare_annotation_fixed.py filtered.gtf filtered.gff
 ```
-The modified script is available in this repository (dexseq_count.py). Now we can count genes as follows: 
+
+Now we can count genes as follows: 
 
 ```
-# Counting Reads with DEXSeq counting script
+# Counting Reads with DEXSeq counting script (also provided in this repository)
 
 python ./dexseq_count.py filtered.gff 41.sorted.bam DEXSeq_41.txt --format=bam
 python ./dexseq_count.py filtered.gff 42.sorted.bam DEXSeq_42.txt --format=bam
