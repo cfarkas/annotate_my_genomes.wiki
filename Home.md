@@ -684,8 +684,8 @@ File with the plot of all transcripts is called "transcript_GC_content.pdf" and 
 ### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
 Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
 
-- bam files (to obtain these files, see https://github.com/cfarkas/annotate_my_genomes#1-alignment-of-long-sequencing-reads-using-minimap-aligner-eg-against-galgal6-genome-using-30-threads-you-can-use-gmap-as-well)
-- merged.fixed.gtf file (obtained with annotate_my_genomes pipeline)
+- bam files (sorted with SAMtools)
+- final_annotated.gtf file (obtained with annotate_my_genomes pipeline)
 
 and execute in a terminal: 
 
