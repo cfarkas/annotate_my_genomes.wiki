@@ -82,8 +82,8 @@ sudo cp gffread /usr/local/bin/
 cd ..
 ```
 
-### (6) Installing up-to-date ncbi-blast+ version (v2.9.0)
-#### If you have ncbi-blast+ version > 2.7 is OK, older binaries also work, but GAWN pipeline strongly recommends > v2.7.1+
+### (6) Installing up-to-date ncbi-blast+ version (>=v2.7.1)
+#### If you have ncbi-blast+ version > 2.7.1 is OK, your binaries will work, but GAWN pipeline strongly recommends > v2.7.1+
 
 ```
 # To remove older ncbi-blast+ binaries from your system 
@@ -91,7 +91,7 @@ sudo apt-get remove ncbi-blast+
 
 # Installing ncbi-blast+ version > 2.7
 wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.X.X+-x64-linux.tar.gz
-# In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.10.1+-x64-linux.tar.gz      # 2020-06-08 version
+# In example:  wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.11.0+-x64-linux.tar.gz      # 2021-25-01 version
 gunzip ncbi-blast-2.X.X+-x64-linux.tar.gz
 tar -xvf ncbi-blast-2.X.X+-x64-linux.tar
 rm ncbi-blast-2.X.X+-x64-linux.tar
