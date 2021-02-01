@@ -32,6 +32,10 @@ sudo apt-get update
 sudo apt-get install gcc-7 g++-7
 sudo apt-get install gfortran-7
 
+# Set it up so the symbolic links gcc, g++ point to the newer version:
+sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-7 60 --slave /usr/bin/g++ g++ /usr/bin/g++-7 
+sudo update-alternatives --config gcc
+
 # To check new GCC and G++ versions, do the following: 
 g++ --version
 gcc --version
