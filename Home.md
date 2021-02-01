@@ -24,10 +24,6 @@ sudo apt-get update
 sudo apt-get install build-essential software-properties-common -y
 sudo add-apt-repository ppa:ubuntu-toolchain-r/test
 
-## Important: if you have problems with these steps, python-apt may be re-installed first:
-# sudo apt-get remove python3-apt
-# sudo apt-get install python3-apt
-
 sudo apt-get update
 sudo apt-get install gcc-7 g++-7
 sudo apt-get install gfortran-7
