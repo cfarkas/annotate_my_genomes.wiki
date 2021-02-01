@@ -20,11 +20,12 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers by adding a relevant ppa repository, updating and install as follows: 
 
 ```
+# add repository
 sudo apt-get update 
 sudo apt-get install build-essential software-properties-common -y
 sudo add-apt-repository ppa:ubuntu-toolchain-r/test
 
-sudo apt-get update
+# Install gcc and g++
 sudo apt-get install gcc-7 g++-7
 sudo apt-get install gfortran-7
 
