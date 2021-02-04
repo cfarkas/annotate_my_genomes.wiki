@@ -791,7 +791,7 @@ conda activate salmon
 salmon index -t NCBI_transcripts.fa -i NCBI_index -p 40
 salmon quant -i ./NCBI_index/ -l A -1 forward.illumina.fastq.gz -2 reverse.illumina.fastq.gz -o NCBI_quantification
 ```
-2) Then, to find the transcripts that accounts the 90% of the expressed transcriptomes do:
+2) Then, to find the transcripts that accounts the 90% of the expressed transcripts, do:
 
 ```
 cd NCBI_quantification/
