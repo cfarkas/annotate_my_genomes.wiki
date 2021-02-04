@@ -650,20 +650,19 @@ git clone https://github.com/eead-csic-compbio/get_homologues.git
 cd get_homologues/
 perl install.pl   # press Y in every step
 ``` 
-In this case we will find orthologs chicken transcripts using human annotated transcripts. Download hg38 human genome using genome-download program and obtain cds sequences with AGAT
+In this case we will find orthologs chicken transcripts using human annotated transcripts. In a certain directory (i.e.: chicken_vs_human), download hg38 human genome using genome-download program and obtain cds sequences with AGAT
 ``` 
+mkdir chicken_vs_human 
+cd chicken_vs_human 
 ./genome-download hg38
 agat_sp_extract_sequences.pl -g hg38.gtf -f hg38.fa -o hg38_cds.fa
 ```  
-Copy cds.fa from annotate_my_genomes output_files_NCBI as galGal6_cds.fa and perform the analysis
+Place cds.fa from annotate_my_genomes (output_files_NCBI folder) into "chicken_vs_human" folder. Then, perform the analysis
 ``` 
-cp ./path/to/annotate_my_genomes/genome_1/output_files_NCBI/cds.fa ./galGal6_cds.fa
-mkdir chicken_vs_human
-mv galGal6_cds.fa hg38_cds.fa ./chicken_vs_human
 # Execute get_homologues using 20 threads, -min% sequence identity 70 and min% coverage of shortest sequence 50
-perl ./get_homologues/get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
+perl /path/to/get_homologues/get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
 ``` 
-Folder inside "chicken_vs_human_est_homologues" new folder will contain the results. 
+Subdirectory "chicken_vs_human_est_homologues" new folder will contain the results. 
 
 ### (6) Plotting transcript GC content.
 
