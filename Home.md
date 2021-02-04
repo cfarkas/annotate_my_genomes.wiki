@@ -650,14 +650,14 @@ git clone https://github.com/eead-csic-compbio/get_homologues.git
 cd get_homologues/
 perl install.pl   # press Y in every step
 ``` 
-In this case we will find orthologs chicken transcripts using human annotated transcripts. In a certain directory (i.e.: chicken_vs_human), download hg38 human genome using genome-download program and obtain cds sequences with AGAT
+In this case we will find orthologs chicken transcripts using human annotated transcripts. In a certain directory (i.e.: chicken_vs_human), download hg38 human genome using genome-download program and obtain cds sequences with gffread or AGAT
 ``` 
 mkdir chicken_vs_human 
 cd chicken_vs_human 
 /path/to/annotate_my_genomes/bin/genome-download hg38
 gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf
 ```  
-Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into "chicken_vs_human" folder. Then, perform the analysis
+Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into "chicken_vs_human" folder. In example:
 ```
 cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
 ```
