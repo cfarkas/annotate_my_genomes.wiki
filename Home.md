@@ -654,7 +654,7 @@ In this case we will find orthologs chicken transcripts using human annotated tr
 ``` 
 mkdir chicken_vs_human 
 cd chicken_vs_human 
-./genome-download hg38
+/path/to/annotate_my_genomes/bin/genome-download hg38
 agat_sp_extract_sequences.pl -g hg38.gtf -f hg38.fa -o hg38_cds.fa
 ```  
 Place cds.fa from annotate_my_genomes (output_files_NCBI folder) into "chicken_vs_human" folder. Then, perform the analysis
