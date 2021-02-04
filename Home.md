@@ -655,11 +655,14 @@ In this case we will find orthologs chicken transcripts using human annotated tr
 mkdir chicken_vs_human 
 cd chicken_vs_human 
 /path/to/annotate_my_genomes/bin/genome-download hg38
-agat_sp_extract_sequences.pl -g hg38.gtf -f hg38.fa -o hg38_cds.fa
+gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf
 ```  
 Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into "chicken_vs_human" folder. Then, perform the analysis
+```
+cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
+```
+Execute get_homologues using 20 threads, -min% sequence identity 70 and min% coverage of shortest sequence 50 bp
 ``` 
-# Execute get_homologues using 20 threads, -min% sequence identity 70 and min% coverage of shortest sequence 50
 perl /path/to/get_homologues/get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
 ``` 
 Subdirectory "chicken_vs_human_est_homologues" new folder will contain the results. 
