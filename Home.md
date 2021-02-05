@@ -644,26 +644,29 @@ parsed_results.tab will contain matched proteins to the provided reference. Prot
 
 ### (5) get-homologues-est analysis (find orthologs in other species)
 
-Installing get-homologues: for documentation see https://github.com/eead-csic-compbio/get_homologues
+We will find orthologs chicken transcripts using human annotated transcripts, as follows:
+
+Install get-homologues: for documentation see https://github.com/eead-csic-compbio/get_homologues
 ``` 
 git clone https://github.com/eead-csic-compbio/get_homologues.git
 cd get_homologues/
 perl install.pl   # press Y in every step
 ``` 
-In this case we will find orthologs chicken transcripts using human annotated transcripts. In a certain directory (i.e.: chicken_vs_human), download hg38 human genome using genome-download program and obtain cds sequences with gffread or AGAT
+Inside get_homologues folder create a subfolder (chicken_vs_human), obtain human cds sequences with gffread, as follows:
 ``` 
 mkdir chicken_vs_human 
 cd chicken_vs_human 
 /path/to/annotate_my_genomes/bin/genome-download hg38
-gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf
+gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
 ```  
 Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into "chicken_vs_human" folder. In example:
 ```
 cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
 ```
-Execute get_homologues using 20 threads, -min% sequence identity 70 and min% coverage of shortest sequence 50 bp
-``` 
-perl /path/to/get_homologues/get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
+Execute get_homologues using 20 threads, -min sequence identity 70% and min coverage of shortest sequence 50%
+```
+cd ..
+perl get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
 ``` 
 Subdirectory "chicken_vs_human_est_homologues" new folder will contain the results. 
 
