@@ -658,7 +658,7 @@ cd chicken_vs_human
 /path/to/annotate_my_genomes/bin/genome-download hg38
 gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
 
-# Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into "chicken_vs_human" folder. In example:
+# Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into the current directory. As example:
 cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
 
 # Execute get_homologues using 20 threads, -min sequence identity 70% and min coverage of shortest sequence 50%
