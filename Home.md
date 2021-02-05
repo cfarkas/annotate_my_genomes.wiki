@@ -667,7 +667,7 @@ perl get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 70
 ``` 
 - Subdirectory inside "chicken_vs_human_est_homologues"  will contain the results. 
 
-To perform the same analysis against Human, Mouse, Rat, Cow and Turkey genomes, do:
+To perform the same analysis against Human, Mouse, Rat, Cow and Frog genomes, do:
 ``` 
 # Inside get_homologues folder create a subfolder (chicken_vs_human)
 mkdir chicken_vs_all
@@ -685,12 +685,12 @@ gffread -w rn6_cds.fa -g rn6.fa rn6_ncbiRefSeq.gtf && rm rn6.fa
 /path/to/annotate_my_genomes/bin/genome-download bosTau9
 gffread -w bosTau9_cds.fa -g bosTau9.fa bosTau9_ncbiRefSeq.gtf && rm bosTau9.fa
 
-/path/to/annotate_my_genomes/bin/genome-download melGal5
-gffread -w melGal5_cds.fa -g melGal5.fa melGal5_ncbiRefSeq.gtf && rm melGal5.fa
+/path/to/annotate_my_genomes/bin/genome-download xenTro9
+gffread -w xenTro9_cds.fa -g xenTro9.fa xenTro9_ncbiRefSeq.gtf && rm xenTro9.fa
 
-cp /path/to/annotate_my_genomes/genome_1/NCBI_transcripts.fa ./
+cp /path/to/annotate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
 
-# Execute get_homologues using 20 threads, -min sequence identity of 70% and min coverage of shortest sequence of 70%
+# Execute get_homologues using 10 threads, -min sequence identity of 70% and min coverage of shortest sequence of 70%
 cd ..
 perl get_homologues-est.pl -d chicken_vs_all -M -c -z -A -n 10 -S 70 -C 70
 ``` 
