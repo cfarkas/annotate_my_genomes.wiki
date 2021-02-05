@@ -661,11 +661,40 @@ gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
 # Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into the current directory. As example:
 cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
 
-# Execute get_homologues using 20 threads, -min sequence identity 70% and min coverage of shortest sequence 50%
+# Execute get_homologues using 10 threads with min sequence identity of 70% and min coverage of shortest sequence of 70 %
 cd ..
-perl get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 50
+perl get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 70
 ``` 
-Subdirectory "chicken_vs_human_est_homologues"  will contain the results. 
+- Subdirectory inside "chicken_vs_human_est_homologues"  will contain the results. 
+
+To perform the same analysis against Human, Mouse, Rat, Cow and Turkey genomes, do:
+``` 
+# Inside get_homologues folder create a subfolder (chicken_vs_human)
+mkdir chicken_vs_all
+cd chicken_vs_all
+
+/path/to/annotate_my_genomes/bin/genome-download hg38
+gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
+
+/path/to/annotate_my_genomes/bin/genome-download mm10
+gffread -w mm10_cds.fa -g mm10.fa mm10_ncbiRefSeq.gtf && rm mm10.fa
+
+/path/to/annotate_my_genomes/bin/genome-download rn6
+gffread -w rn6_cds.fa -g rn6.fa rn6_ncbiRefSeq.gtf && rm rn6.fa
+
+/path/to/annotate_my_genomes/bin/genome-download bosTau9
+gffread -w bosTau9_cds.fa -g bosTau9.fa bosTau9_ncbiRefSeq.gtf && rm bosTau9.fa
+
+/path/to/annotate_my_genomes/bin/genome-download melGal5
+gffread -w melGal5_cds.fa -g melGal5.fa melGal5_ncbiRefSeq.gtf && rm melGal5.fa
+
+cp /path/to/annotate_my_genomes/genome_1/NCBI_transcripts.fa ./
+
+# Execute get_homologues using 20 threads, -min sequence identity of 70% and min coverage of shortest sequence of 70%
+cd ..
+perl get_homologues-est.pl -d chicken_vs_all -M -c -z -A -n 10 -S 70 -C 70
+``` 
+- Subdirectory inside "chicken_vs_all_est_homologues"  will contain the results. 
 
 ### (6) Plotting transcript GC content.
 
