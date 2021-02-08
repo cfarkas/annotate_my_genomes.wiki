@@ -16,29 +16,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 # I) Installation of dependences 
 ## Mandatory Dependences:
 
-### (1) gcc and g++ compilers, version >= 6 
-Ubuntu/linux may come with GCC/G++ compilers <= version 6. To complile augustus gene prediction tool properly, users must upgrade old gcc/g++ compilers by adding a relevant ppa repository, updating and install as follows: 
-
-```
-# add repository
-sudo apt-get update 
-sudo apt-get install build-essential software-properties-common -y
-sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-
-# Install gcc and g++
-sudo apt-get install gcc-7 g++-7
-sudo apt-get install gfortran-7
-
-# Set it up so the symbolic links gcc, g++ point to the newer version:
-sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-7 60 --slave /usr/bin/g++ g++ /usr/bin/g++-7 
-sudo update-alternatives --config gcc
-
-# To check new GCC and G++ versions, do the following: 
-g++ --version
-gcc --version
-```
-
-### (2) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
+### (1) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
 ```
 apt-get install libgl1-mesa-glx libegl1-mesa libxrandr2 libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2 libxi6 libxtst6
 wget https://repo.anaconda.com/archive/Anaconda3-2020.02-Linux-x86_64.sh
@@ -46,7 +24,7 @@ chmod 755 Anaconda3-2020.02-Linux-x86_64.sh
 ./Anaconda3-2020.02-Linux-x86_64.sh
 ```
 
-### (3) Installing parallel library
+### (2) Installing parallel library
 
 via Ubuntu/debian repository:
 ```
@@ -57,7 +35,7 @@ via conda (conda-forge channel):
 conda install -c conda-forge parallel
 ```
 
-### (4) Obtaining and installing StringTie (v2.0 release needed)
+### (3) Obtaining and installing StringTie (v2.0 release needed)
 
 ```
 git clone https://github.com/gpertea/stringtie
@@ -66,7 +44,7 @@ make release
 sudo cp stringtie /usr/local/bin/
 ```
 
-### (5) Obtaining and installing gffcompare and gffread
+### (4) Obtaining and installing gffcompare and gffread
 
 ```
 # In the same directory, do
@@ -83,7 +61,7 @@ sudo cp gffread /usr/local/bin/
 cd ..
 ```
 
-### (6) Installing up-to-date ncbi-blast+ version (>=v2.7.1)
+### (5) Installing up-to-date ncbi-blast+ version (>=v2.7.1)
 #### If you have ncbi-blast+ version > 2.7.1 is OK, your binaries will work, but GAWN pipeline strongly recommends > v2.7.1+
 
 ```
@@ -98,20 +76,20 @@ tar -xvf ncbi-blast-2.X.X+-x64-linux.tar
 cd ncbi-blast-2.X.X+/bin/
 sudo cp ./bin/* /usr/local/bin/
 ```
-### (7) Installing GMAP genomic aligner program 
+### (6) Installing GMAP genomic aligner program 
 #### (for documentation, please see http://research-pub.gene.com/gmap/)
 
 ```
 sudo apt-get install gmap
 ```
 
-### (8) Obtaining and Installing BEDTools
+### (7) Obtaining and Installing BEDTools
 Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
 ```
 sudo apt-get install bedtools
 ```
 
-### (9) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
+### (8) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
 For more information, please visit: https://github.com/NBISweden/AGAT
 
 The the easiest way can be done via conda:
@@ -135,7 +113,7 @@ make test                                       # Test
 sudo make install                               # Install
 ```
 
-### (10) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
+### (9) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
@@ -184,7 +162,7 @@ export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
 cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 ```
 
-### (11) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
+### (10) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
 # Debian requirement
@@ -212,6 +190,16 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
+### (11) Obtaining and installing TransDecoder (latest version= 5.5.0)
+Complete information about installation can be found here: https://github.com/TransDecoder/TransDecoder
+Via conda
+```
+conda install -c bioconda transdecoder
+```
+Debian:
+```
+sudo apt install transdecoder
+```
 
 ## Optional Dependences (to run all the downstream analysis):
 
