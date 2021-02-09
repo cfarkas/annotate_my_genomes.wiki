@@ -7,11 +7,10 @@
 ```
 gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isoform number.
 ```
-- The resulting GTF file will be validated by using several tools such as AGAT: Another Gff Analysis Toolkit (https://github.com/NBISweden/AGAT), and gff utilities (http://ccb.jhu.edu/software/stringtie/gff.shtml). 
-- Perform gene prediction on reconstructed transcripts with Augustus software. Please see (http://augustus.gobics.de/)
-- Assess coding potential of each assembled transcript with FEELnc tool (https://github.com/tderrien/FEELnc).
-- Assign to each transcripts and genes gene ontology terms (GO) and output formatted tables compatibles with WEGO annotation server: (http://wego.genomics.org.cn/). 
 - Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. 
+- The resulting GTF file will be validated by using several tools such as AGAT: Another Gff Analysis Toolkit (https://github.com/NBISweden/AGAT), and gff utilities (http://ccb.jhu.edu/software/stringtie/gff.shtml). 
+- Perform gene prediction on reconstructed transcripts with TransDecoder software. Please see (https://github.com/TransDecoder/TransDecoder/wiki)
+- Assess long noncoding potential of each assembled transcript with FEELnc tool (https://github.com/tderrien/FEELnc).
 
 # I) Installation of dependences 
 ## Mandatory Dependences:
