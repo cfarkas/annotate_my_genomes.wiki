@@ -88,31 +88,7 @@ Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/
 sudo apt-get install bedtools
 ```
 
-### (8) Installing AGAT: Another Gff Analysis Toolkit (AGAT). Suite of tools to handle gene annotations in any GTF/GFF format.
-For more information, please visit: https://github.com/NBISweden/AGAT
-
-The the easiest way can be done via conda:
-```
-conda install -c bioconda agat
-```
-Standard install:
-```
-# debian requirements
-sudo apt install libbio-perl-perl libclone-perl libgraph-perl liblwp-useragent-determined-perl libstatistics-r-perl libjson-perl libcarp-clan-perl libsort-naturally-perl libfile-share-perl libfile-sharedir-perl libfile-sharedir-install-perl libexpat1-dev cpanminus bioperl
-
-# Perl requirements
-sudo cpanm install XML::Parser::PerlSAX Bio::Perl Clone Graph::Directed LWP::UserAgent Statistics::R JSON Carp Sort::Naturally File::Share File::ShareDir::Install Bio::Tools::GFF module Bio::DB::Fasta Bio::DB::Taxonomy Bio::Ontology::OntologyEngineI Bio::OntologyIO::obo Bio::Seq Bio::SeqIO Bio::Tools::CodonTable --force
-
-# Installing AGAT
-git clone https://github.com/NBISweden/AGAT.git # Clone AGAT
-cd AGAT                                         # move into AGAT folder
-perl Makefile.PL                                # Check all the dependencies*
-make                                            # Compile
-make test                                       # Test
-sudo make install                               # Install
-```
-
-### (9) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
+### (8) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
 
 ```
@@ -161,7 +137,7 @@ export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
 cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 ```
 
-### (10) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
+### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
 ```
 # Debian requirement
@@ -189,7 +165,7 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
-### (11) Obtaining and installing TransDecoder (latest version= 5.5.0)
+### (10) Obtaining and installing TransDecoder (latest version= 5.5.0)
 Complete information about installation can be found here: https://github.com/TransDecoder/TransDecoder
 Via conda
 ```
