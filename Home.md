@@ -333,6 +333,8 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 
 # III) Usage examples
 
+## Simplest Usage mode
+
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
 (Optional) Edit NCPUS value in gawn_config.sh file in "genome_1" folder. Default is 10
