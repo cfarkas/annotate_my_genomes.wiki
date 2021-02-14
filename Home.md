@@ -418,8 +418,7 @@ tac gene_counts | sed "1,5{d}" | tac > count_table
 ```
 ### (2) Transcriptome metrics
 
-To obtain basic transcriptome metrics, users will need final_annotated.gtf file (output from this pipeline) and the reference genome in fasta format. 
-- Obtaining list of genes and matched transcripts (genes-and-transcripts.tab) from final_annotated.gtf
+To obtain basic transcriptome metrics, users will need final_annotated.gtf file (output from this pipeline) and the reference genome in fasta format. Obtaining list of genes and matched transcripts (genes-and-transcripts.tab) from final_annotated.gtf
 ``` 
 perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' final_annotated.gtf > final_annotated.tab
 sed -i 's/transcript_id //g' final_annotated.tab
@@ -429,7 +428,7 @@ sed -i 's/"//g' final_annotated.tab
 awk '!a[$0]++' final_annotated.tab > genes_and_transcripts.tab && rm final_annotated.tab
 awk '{print $1"\t"$2}' genes_and_transcripts.tab > genes-and-transcripts.tab && rm genes_and_transcripts.tab
 ``` 
-- genes-and-transcripts.tab contains the list of assembled genes and corresponding transcripts, in tabular format. This file can be used to obtain novel/known/other transcripts and further coding/lncRNA classification of these transcripts as follows:
+genes-and-transcripts.tab file contains the list of assembled genes and corresponding transcripts, in tabular format. This file can be used to obtain novel/known/other transcripts and further coding/lncRNA classification of these transcripts as follows:
 
 ``` 
 awk '{print $1}' genes-and-transcripts.tab > genes.tab 
@@ -474,9 +473,9 @@ grep ">" novel-transcripts-lncRNA.fa -c
 # Counting other expressed features
 grep ">" novel-transcripts-other.fa -c
 ``` 
-As expected, the number of coding transcripts surpass the number of non-coding transcripts in known genes, but not in novel genes.
+As expected, the number of coding transcripts surpass the number of non-coding transcripts in annotated genes. This is not the case in not annotated genes (novel genes).
 
-- Looking the same as above, at the gene level:
+Looking the same as above, at the gene level:
 ```
 # known coding genes counts
 perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' known-genes-coding.gtf > known-genes-coding.tab
