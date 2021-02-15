@@ -473,7 +473,7 @@ grep ">" novel-transcripts-lncRNA.fa -c
 # Counting other expressed features
 grep ">" novel-transcripts-other.fa -c
 ``` 
-As expected, the number of coding transcripts surpass the number of non-coding transcripts in annotated genes. This is not the case in not annotated genes (novel genes).
+As expected, the number of coding transcripts surpass the number of non-coding transcripts in annotated genes. This is not true in the case of non annotated genes (novel genes).
 
 Looking the same as above, at the gene level:
 ```
