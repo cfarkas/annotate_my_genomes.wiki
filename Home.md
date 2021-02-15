@@ -591,7 +591,7 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab
 ```
 parsed_results.tab will contain matched proteins to the provided reference. Proteins with identity closed to 100% are good paralog candidates (if not missed genes in the reference annotation).
 
-These results can be benchmarked by executing rnaQUAST analysis (https://github.com/ablab/rnaquast). rnaQUAST will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#usage-examples.
+These results can be benchmarked by executing rnaQUAST analysis (https://github.com/ablab/rnaquast). rnaQUAST will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#pipeline-outline.
 ```
 rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
 ```
