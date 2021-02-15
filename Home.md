@@ -580,7 +580,7 @@ perl /path/to/annotate_my_genomes/additional_scripts/download_proteome_uniprot.p
 makeblastdb -in 9031.fasta -dbtype 'prot' -out 9031
 
 # Blasting novel protein sequences (using 15 threads, max targets= 1, output format=xml)
-blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-coding-prot.fa -num_threads 15 -outfmt 5
+blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-prot.fa -num_threads 15 -outfmt 5
 
 # Parsing blast results (min_identity 90, min_alignment_length 100). Thanks to: https://github.com/sandyjmacdonald (requires BioPython installed). 
 python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_results -e 1e-20 -p 90 -a 100 > parsed_results.txt
