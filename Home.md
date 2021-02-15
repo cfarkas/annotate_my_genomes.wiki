@@ -1,16 +1,14 @@
 # Welcome to the annotate_my_genomes wiki!
   
-  The pipeline is designed for:
+  The pipeline will:
   
-- Use as input GTF file coming from StringTie using long/hybrid sequencing reads settings (for documentation, please see http://ccb.jhu.edu/software/stringtie/ and the documentation in this repository).
-- Conciliate current gene annotation from an organism with this GTF and expand this annotation by annotating novel transcripts with GAWN (Genome Annotation Without Nightmares, please see https://github.com/enormandeau/gawn). A concilliated GTF file is generated with annotated gene names and corresponding StringTie assembled transfrags (transcripts). As example:
+- Use as input a GTF file coming from StringTie using long/hybrid sequencing reads settings (for documentation, please see http://ccb.jhu.edu/software/stringtie/ and the documentation in this repository).
+- Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. A concilliated GTF file (final_annotated.gtf) is generated with annotated gene names and corresponding StringTie assembled transfrags (transcripts) as follows:
 ```
 gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isoform number.
 ```
-- Complement annotation using UCSC/NCBI annotation, using genome coordinates from UCSC genomes. 
-- The resulting GTF file will be formatted by using several UNIX tools and gff utilities (http://ccb.jhu.edu/software/stringtie/gff.shtml). 
-- Perform gene prediction on reconstructed transcripts with TransDecoder software. Please see (https://github.com/TransDecoder/TransDecoder/wiki)
-- Assess long noncoding potential of each assembled transcript with FEELnc tool (https://github.com/tderrien/FEELnc).
+- Retrieve coding sequences (cds.fa) and correspondent protein sequences (prot.fa), including a GTF containing coding transcripts only. cds are resolved with TransDecoder software (https://github.com/TransDecoder/TransDecoder/wiki) and lncRNAs are predicted with FEELnc tool (https://github.com/tderrien/FEELnc). 
+- Novel coding sequences (novel-cds.fa) and correspondent proteins (novel-prot.fa) will be reported.
 
 # I) Installation of dependences 
 ## Mandatory Dependences:
