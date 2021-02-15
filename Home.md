@@ -591,6 +591,12 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab
 ```
 parsed_results.tab will contain matched proteins to the provided reference. Proteins with identity closed to 100% are good paralog candidates (if not missed genes in the reference annotation).
 
+These results can be benchmarked by executing rnaQUAST analysis (https://github.com/ablab/rnaquast). rnaQUAST will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#usage-examples.
+```
+rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
+```
+"comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
+
 ### (5) get-homologues-est analysis (find orthologs in other species)
 
 We will find orthologs chicken transcripts using human annotated transcripts, as follows:
@@ -809,15 +815,7 @@ prinseq-lite.pl -fasta Ex90N50.fa -stats_all
 N50 value (in this case Ex90N50) will be reported along with other statistics. 
 
 
-### (10) rnaQUAST evaluation of my transcriptome:
-rnaQUAST analysis (https://github.com/ablab/rnaquast) will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) againts reference genome (i.e. galGal6.fa) and reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#usage-examples.
-```
-rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
-```
-"comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
-
-
-### (11) Differential exon usage analysis with DEXSeq 
+### (10) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
