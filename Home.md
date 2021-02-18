@@ -551,14 +551,17 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab
 ```
 parsed_results.tab will contain matched proteins to the provided reference. Proteins with identity closed to 100% are good paralog candidates (if not missed genes in the reference annotation).
 
-These results can be benchmarked by executing rnaQUAST analysis (https://github.com/ablab/rnaquast). rnaQUAST will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#pipeline-outline.
+
+### (5) rnaQUAST analysis of my transcriptome 
+
+rnaQUAST (https://github.com/ablab/rnaquast) will compare the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf) and will output usefuul metrics such as sensitivity/specificity of the input assembly. The reference GTF and reference genome can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#pipeline-outline.
 ```
-# to install rnaquast via conda, do: conda install -c bioconda rnaquast
+# to execute a full analysis using 16 threads, do the following
 rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
 ```
-"comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
+"comparisons" folder will contains all the analysis.
 
-### (5) get-homologues-est analysis (find orthologs in other species)
+### (6) get-homologues-est analysis (find orthologs in other species)
 
 We will find orthologs chicken transcripts using human annotated transcripts, as follows:
 
@@ -612,7 +615,7 @@ perl get_homologues-est.pl -d chicken_vs_all -M -c -z -A -n 10 -S 70 -C 70
 ``` 
 - Subdirectory inside "chicken_vs_all_est_homologues"  will contain the results. 
 
-### (6) Plotting transcript GC content.
+### (7) Plotting transcript GC content.
 
 In a folder, place 
 - plot_transcriptsGC.sh script (provided in this repo, in folder ./data_examples)
@@ -628,7 +631,7 @@ bash plot_transcriptsGC.sh final_annotated.gtf galGal6.fa
 File with the plot of all transcripts is called "transcript_GC_content.pdf" and GC_nuc file with contain all AT/GC content per transcript. 
 
 
-### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
+### (8) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
 Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
 
 - bam files (sorted with SAMtools)
@@ -681,7 +684,7 @@ dev.off()
 edgeR-4d_vs_7d.csv file contain list of DEGs with adjusted-p-value and DEGs_plotting.pdf contain the relevant plot. To see parameter explanation of EnhancedVolcano, see this page: https://bioconductor.org/packages/release/bioc/vignettes/EnhancedVolcano/inst/doc/EnhancedVolcano.html
 
 
-## (8) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+## (9) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
@@ -726,7 +729,7 @@ EnhancedVolcano(out$table,
 dev.off()
 ```
 
-## (9) Ex90N50 value of my transcriptome:
+## (10) Ex90N50 value of my transcriptome:
 
 By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
 
@@ -776,7 +779,7 @@ prinseq-lite.pl -fasta Ex90N50.fa -stats_all
 N50 value (in this case Ex90N50) will be reported along with other statistics. 
 
 
-### (10) Differential exon usage analysis with DEXSeq 
+### (11) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
