@@ -553,6 +553,7 @@ parsed_results.tab will contain matched proteins to the provided reference. Prot
 
 These results can be benchmarked by executing rnaQUAST analysis (https://github.com/ablab/rnaquast). rnaQUAST will challenge the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf). The two last requirements can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#pipeline-outline.
 ```
+# to install rnaquast via conda, do: conda install -c bioconda rnaquast
 rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGal6_ncbiRefSeq.gtf -t 16 -o ./comparisons
 ```
 "comparisons" folder contains useful metrics including detected paralogs in the transcriptome.
