@@ -376,128 +376,24 @@ To obtain a suitable count table for R, do
 ```
 tac gene_counts | sed "1,5{d}" | tac > count_table
 ```
-### (2) Transcriptome metrics
+### (2) Transcriptome and gene metrics
 
-To obtain basic transcriptome metrics, users will need final_annotated.gtf file (output from this pipeline) and the reference genome in fasta format. Obtaining list of genes and matched transcripts (genes-and-transcripts.tab) from final_annotated.gtf
+To obtain basic transcriptome metrics, users will need final_annotated.gtf file (output from this pipeline) and the reference genome in fasta format as inputs of transcriptome_metrics.sh script. The metrics can be obtained as follows:
 ``` 
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' final_annotated.gtf > final_annotated.tab
-sed -i 's/transcript_id //g' final_annotated.tab
-sed -i 's/;/\t/g' final_annotated.tab
-sed -i 's/gene_id//g' final_annotated.tab
-sed -i 's/"//g' final_annotated.tab
-awk '!a[$0]++' final_annotated.tab > genes_and_transcripts.tab && rm final_annotated.tab
-awk '{print $1"\t"$2}' genes_and_transcripts.tab > genes-and-transcripts.tab && rm genes_and_transcripts.tab
+bash /path/to/annotate_my_genomes/additional_scripts/transcriptome_metrics.sh final_annotated.gtf /path/to/genome.fasta
 ``` 
-genes-and-transcripts.tab file contains the list of assembled genes and corresponding transcripts, in tabular format. This file can be used to obtain novel/known/other transcripts and further coding/lncRNA classification of these transcripts as follows:
+A subdirectory called transcriptome_metrics will contain gene_metrics.txt and transcriptome_metrics.txt files, containing the classification of novel and reconciled coding/non-coding genes and transcripts, respectively. 
 
+### (2) Transcriptome Annotation
+
+Inside output_files_NCBI or output_files_UCSC folders, users can execute these lines to obtain transcriptome_annotation_table.tabular file, containing detailed hits of BLASTX identification from gawn pipeline, as follows. 
 ``` 
-awk '{print $1}' genes-and-transcripts.tab > genes.tab 
-
-# Novel genes list
-grep "STRG." genes.tab > novel-genes.tab
-
-# Known genes list
-grep -v "STRG." genes.tab > known-genes.tab
-
-# Parsing final_annotated.gtf file to obtain novel/known and coding/lncRNA transcripts, respectively. 
-
-grep -w -F -f novel-genes.tab final_annotated.gtf > novel-genes.gtf
-grep -w -F -f known-genes.tab final_annotated.gtf > known-genes.gtf
-grep "coding" known-genes.gtf > known-genes-coding.gtf
-grep "lncRNA" known-genes.gtf > known-genes-lncRNA.gtf
-grep "StringTie" known-genes.gtf > known-genes-other.gtf  # other = no lncRNA and no protein-coding
-grep "coding" novel-genes.gtf > novel-genes-coding.gtf
-grep "lncRNA" novel-genes.gtf > novel-genes-lncRNA.gtf
-grep "StringTie" novel-genes.gtf > novel-genes-other.gtf  # other = no lncRNA and no protein-coding
-
-# gffread can be used to obtain transcripts in each GTF file (in example, by using galGal6.fa genome)
-
-gffread -w known-transcripts-coding.fa -g galGal6.fa known-genes-coding.gtf
-gffread -w known-transcripts-lncRNA.fa -g galGal6.fa known-genes-lncRNA.gtf
-gffread -w known-transcripts-other.fa -g galGal6.fa known-genes-other.gtf
-gffread -w novel-transcripts-coding.fa -g galGal6.fa novel-genes-coding.gtf
-gffread -w novel-transcripts-lncRNA.fa -g galGal6.fa novel-genes-lncRNA.gtf
-gffread -w novel-transcripts-other.fa -g galGal6.fa novel-genes-other.gtf
-
-# Counting coding known transcripts
-grep ">" known-transcripts-coding.fa -c 
-# Counting non-coding known transcripts
-grep ">" known-transcripts-lncRNA.fa -c
-# Counting other expressed features
-grep ">" known-transcripts-other.fa -c
-
-# Counting coding novel transcripts
-grep ">" novel-transcripts-coding.fa -c
-# Counting non-coding novel transcripts
-grep ">" novel-transcripts-lncRNA.fa -c 
-# Counting other expressed features
-grep ">" novel-transcripts-other.fa -c
+head -n 1 ../gawn/05_results/transcriptome_annotation_table.tsv > header.annotation
+awk '{print $1}' transcriptome.swissprot > transcriptome.hits
+grep -w -F -f transcriptome.hits ../gawn/05_results/transcriptome_annotation_table.tsv > transcriptome.annotation
+cat header.annotation transcriptome.annotation > transcriptome_annotation_table.tabular
+rm header.annotation transcriptome.annotation transcriptome.hits
 ``` 
-As expected, the number of coding transcripts surpass the number of non-coding transcripts in annotated genes. This is not true in the case of non annotated genes (novel genes).
-
-Looking the same as above, at the gene level:
-```
-# known coding genes counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' known-genes-coding.gtf > known-genes-coding.tab
-sed -i 's/transcript_id //g' known-genes-coding.tab
-sed -i 's/;/\t/g' known-genes-coding.tab
-sed -i 's/gene_id//g' known-genes-coding.tab
-sed -i 's/"//g' known-genes-coding.tab
-awk '{print $1}' known-genes-coding.tab > known-genes-coding.tabular && rm known-genes-coding.tab
-awk '!a[$0]++' known-genes-coding.tabular > known-genes-coding.tab && rm known-genes-coding.tabular
-cat known-genes-coding.tab | wc -l
-
-# known lncRNA genes counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' known-genes-lncRNA.gtf > known-genes-lncRNA.tab
-sed -i 's/transcript_id //g' known-genes-lncRNA.tab
-sed -i 's/;/\t/g' known-genes-lncRNA.tab
-sed -i 's/gene_id//g' known-genes-lncRNA.tab
-sed -i 's/"//g' known-genes-lncRNA.tab
-awk '{print $1}' known-genes-lncRNA.tab > known-genes-lncRNA.tabular && rm known-genes-lncRNA.tab
-awk '!a[$0]++' known-genes-lncRNA.tabular > known-genes-lncRNA.tab && rm known-genes-lncRNA.tabular
-cat known-genes-lncRNA.tab | wc -l
-
-# known other-features counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' known-genes-other.gtf > known-genes-other.tab
-sed -i 's/transcript_id //g' known-genes-other.tab
-sed -i 's/;/\t/g' known-genes-other.tab
-sed -i 's/gene_id//g' known-genes-other.tab
-sed -i 's/"//g' known-genes-other.tab
-awk '{print $1}' known-genes-other.tab > known-genes-other.tabular && rm known-genes-other.tab
-awk '!a[$0]++' known-genes-other.tabular > known-genes-other.tab && rm known-genes-other.tabular
-cat known-genes-other.tab | wc -l
-
-# novel coding gene counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' novel-genes-coding.gtf > novel-genes-coding.tab
-sed -i 's/transcript_id //g' novel-genes-coding.tab
-sed -i 's/;/\t/g' novel-genes-coding.tab
-sed -i 's/gene_id//g' novel-genes-coding.tab
-sed -i 's/"//g' novel-genes-coding.tab
-awk '{print $1}' novel-genes-coding.tab > novel-genes-coding.tabular && rm novel-genes-coding.tab
-awk '!a[$0]++' novel-genes-coding.tabular > novel-genes-coding.tab && rm novel-genes-coding.tabular
-cat novel-genes-coding.tab | wc -l
-
-# novel lncRNA genes counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' novel-genes-lncRNA.gtf > novel-genes-lncRNA.tab
-sed -i 's/transcript_id //g' novel-genes-lncRNA.tab
-sed -i 's/;/\t/g' novel-genes-lncRNA.tab
-sed -i 's/gene_id//g' novel-genes-lncRNA.tab
-sed -i 's/"//g' novel-genes-lncRNA.tab
-awk '{print $1}' novel-genes-lncRNA.tab > novel-genes-lncRNA.tabular && rm novel-genes-lncRNA.tab
-awk '!a[$0]++' novel-genes-lncRNA.tabular > novel-genes-lncRNA.tab && rm novel-genes-lncRNA.tabular
-cat novel-genes-lncRNA.tab | wc -l  
-
-# novel other-features counts
-perl -lne 'print "@m" if @m=(/((?:transcript_id|gene_id)\s+\S+)/g);' novel-genes-other.gtf > novel-genes-other.tab
-sed -i 's/transcript_id //g' novel-genes-other.tab
-sed -i 's/;/\t/g' novel-genes-other.tab
-sed -i 's/gene_id//g' novel-genes-other.tab
-sed -i 's/"//g' novel-genes-other.tab
-awk '{print $1}' novel-genes-other.tab > novel-genes-other.tabular && rm novel-genes-other.tab
-awk '!a[$0]++' novel-genes-other.tabular > novel-genes-other.tab && rm novel-genes-other.tabular
-cat novel-genes-other.tab | wc -l  
-```
-
 ### (3) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
 
 A gene list in tabular format can also be used to extract: 
