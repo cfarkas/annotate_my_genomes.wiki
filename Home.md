@@ -384,7 +384,7 @@ bash /path/to/annotate_my_genomes/additional_scripts/transcriptome_metrics.sh fi
 ``` 
 A subdirectory called transcriptome_metrics will contain gene_metrics.txt and transcriptome_metrics.txt files, containing the classification of novel and reconciled coding/non-coding genes and transcripts, respectively. 
 
-### (2) Detailed transcriptome annotation
+### (3) Detailed transcriptome annotation
 
 Inside output_files_NCBI or output_files_UCSC folders, users can execute these lines to obtain transcriptome_annotation_table.tabular file, containing detailed hits of BLASTX identification from gawn pipeline, as follows. 
 ``` 
@@ -394,30 +394,34 @@ grep -w -F -f transcriptome.hits ../gawn/05_results/transcriptome_annotation_tab
 cat header.annotation transcriptome.annotation > transcriptome_annotation_table.tabular
 rm header.annotation transcriptome.annotation transcriptome.hits
 ``` 
-### (3) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
+### (4) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
 
 A gene list in tabular format can also be used to extract: 
 - Transcripts sequences associated to each gene. 
 - Align transcript sequences in order to obtain consensus sequences
 
-This can be accomplished by copying final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) to get_transcripts folder/ . Execute the following (e.g.: for chicken genome):
+As example for the chicken genome, we will copy final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) to a given folder (i.e.: transcript_analysis) and will execute the following commands to obtain all conserved transcript sequences from chicken genome.
 
 ```
-# Get gene list in tabular format (gene_id.tab) from final_annotated.gtf. In this example we will obtain all genes in the transcriptome:
+mkdir transcript_analysis
+cd transcript_analysis
+cp /path/to/final_annotated.gtf ./
 
+# Get gene list in tabular format (gene_id.tab) from final_annotated.gtf. In this example we will obtain all genes in the transcriptome:
 perl -lne 'print "@m" if @m=(/((?:gene_id)\s+\S+)/g);' final_annotated.gtf > gene_id.tab
 sed -i 's/gene_id//g' gene_id.tab && sed -i 's/"//g' gene_id.tab && sed -i 's/;//g' gene_id.tab
 awk '{print $1}' gene_id.tab > gene_id.1.tab
-awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab
-rm gene_id.1.tab
+awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab && rm gene_id.1.tab
 
 # Downloading masked Gallus gallus v6 genome
-./genome-download galGal6
+/path/to/genome-download galGal6
 
 # generate "commands" file using provided list of genes 
-awk '{print "./get-transcripts final_annotated.gtf galGal6.fa " $0}' gene_id.tab > commands
+awk '{print "./get_transcripts.sh final_annotated.gtf galGal6.fa " $0}' gene_id.tab > commands
 
-# Execute "commands" file
+# Copy get_transcripts.sh into the working folder and execute "commands" file
+cp /path/to/annotate_my_genomes/additional_scripts/get_transcripts.sh ./
+chmod 755 get_transcripts.sh
 bash commands
 ``` 
 
@@ -425,7 +429,7 @@ bash commands
 
 - {gene_id}.cons files contain conserved regions within transcripts and could suitable for PCR primer picking. Users can go to https://www.ncbi.nlm.nih.gov/tools/primer-blast/ , paste this sequences and pick appropiate primers, specifying the genome to discard off-targets. Aditionally, users can compare a precomputed primer list for each gene here: https://gecftools.epfl.ch/getprime
 
-### (4) Identifying homologs in novel proteins from transcriptome
+### (5) Identifying homologs in novel proteins from transcriptome
 
 Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-coding-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes as follows:
 ```
@@ -451,7 +455,7 @@ grep "GN=" parsed_results.tab > homolog_candidates.tabular
 homolog_candidates.tabular will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
 
 
-### (5) rnaQUAST analysis of my transcriptome 
+### (6) rnaQUAST analysis of my transcriptome 
 
 rnaQUAST (https://github.com/ablab/rnaquast) will compare the assembled transcriptome (i.e. NCBI_transcripts.fa coming from final_annotated.gtf) against a reference genome (i.e. galGal6.fa) and a reference GTF (i.e. galGal6_ncbiRefSeq.gtf) and will output usefuul metrics such as sensitivity/specificity of the input assembly. The reference GTF and reference genome can be obtained by using genome-download program as depicted here: https://github.com/cfarkas/annotate_my_genomes#pipeline-outline.
 ```
