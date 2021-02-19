@@ -400,11 +400,10 @@ A gene list in tabular format can also be used to extract:
 - Transcripts sequences associated to each gene. 
 - Align transcript sequences in order to obtain consensus sequences
 
-As example for the chicken genome, we will copy final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) to a given folder (i.e.: transcript_analysis) and will execute the following commands to obtain all conserved transcript sequences from chicken genome.
+As example for the chicken genome, we will copy final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) into get_transcripts subdirectory (inside annotate_my_genomes) and will execute the following commands to obtain all conserved transcript sequences from chicken genome.
 
 ```
-mkdir transcript_analysis
-cd transcript_analysis
+cd /path/to/annotate_my_genomes/get_transcripts/
 cp /path/to/final_annotated.gtf ./
 
 # Get gene list in tabular format (gene_id.tab) from final_annotated.gtf. In this example we will obtain all genes in the transcriptome:
@@ -414,14 +413,12 @@ awk '{print $1}' gene_id.tab > gene_id.1.tab
 awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab && rm gene_id.1.tab
 
 # Downloading masked Gallus gallus v6 genome
-/path/to/genome-download galGal6
+genome-download galGal6
 
-# generate "commands" file using provided list of genes 
-awk '{print "./get_transcripts.sh final_annotated.gtf galGal6.fa " $0}' gene_id.tab > commands
+# Generate "commands" file using provided list of genes 
+awk '{print "./get-transcripts final_annotated.gtf galGal6.fa " $0}' gene_id.tab > commands
 
-# Copy get_transcripts.sh into the working folder and execute "commands" file
-cp /path/to/annotate_my_genomes/additional_scripts/get_transcripts.sh ./
-chmod 755 get_transcripts.sh
+# Execute "commands" file
 bash commands
 ``` 
 
