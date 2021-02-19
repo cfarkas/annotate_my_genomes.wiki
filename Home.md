@@ -428,7 +428,7 @@ bash commands
 
 ### (5) Identifying homologs in novel proteins from transcriptome
 
-Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-coding-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes as follows:
+Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-coding-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes. As example from a chicken transcriptome:
 ```
 ## Donwload gallus gallus proteome (taxid 9031)
 perl /path/to/annotate_my_genomes/additional_scripts/download_proteome_uniprot.pl 9031
