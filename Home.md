@@ -529,7 +529,7 @@ bash commands
 
 - {gene_id}.cons files contain conserved regions within transcripts and could suitable for PCR primer picking. Users can go to https://www.ncbi.nlm.nih.gov/tools/primer-blast/ , paste this sequences and pick appropiate primers, specifying the genome to discard off-targets. Aditionally, users can compare a precomputed primer list for each gene here: https://gecftools.epfl.ch/getprime
 
-### (4) Identifying paralogs in novel proteins from transcriptome
+### (4) Identifying homologs in novel proteins from transcriptome
 
 Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-coding-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes as follows:
 ```
@@ -547,9 +547,12 @@ blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-p
 python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_results -e 1e-20 -p 90 -a 100 > parsed_results.txt
 
 ## Removing queries with no hits
-awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab
+awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results.txt
+
+### Removing queries without associated gene id
+grep "GN=" parsed_results.tab > homolog_candidates.tabular
 ```
-parsed_results.tab will contain matched proteins to the provided reference. Proteins with identity closed to 100% are good paralog candidates (if not missed genes in the reference annotation).
+homolog_candidates.tabular will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
 
 
 ### (5) rnaQUAST analysis of my transcriptome 
@@ -561,61 +564,8 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 ```
 "comparisons" folder will contains all the analysis.
 
-### (6) get-homologues-est analysis (find orthologs in other species)
 
-We will find orthologs chicken transcripts using human annotated transcripts, as follows:
-
-``` 
-# Install get-homologues: for documentation see https://github.com/eead-csic-compbio/get_homologues 
-git clone https://github.com/eead-csic-compbio/get_homologues.git
-cd get_homologues/
-perl install.pl   # press Y in every step
- 
-# Inside get_homologues folder create a subfolder (chicken_vs_human), obtain human cds sequences with gffread, as follows:
-mkdir chicken_vs_human 
-cd chicken_vs_human 
-/path/to/annotate_my_genomes/bin/genome-download hg38
-gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
-
-# Place cds.fa or NCBI_transcripts.fa from annotate_my_genomes output files into the current directory. As example:
-cp /path/to/annoate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
-
-# Execute get_homologues using 10 threads with min sequence identity of 70% and min coverage of shortest sequence of 70 %
-cd ..
-perl get_homologues-est.pl -d chicken_vs_human -M -c -z -A -n 20 -S 70 -C 70
-``` 
-- Subdirectory inside "chicken_vs_human_est_homologues"  will contain the results. 
-
-To perform the same analysis against Human, Mouse, Rat, Cow and Frog genomes, do:
-``` 
-# Inside get_homologues folder create a subfolder (chicken_vs_human)
-mkdir chicken_vs_all
-cd chicken_vs_all
-
-/path/to/annotate_my_genomes/bin/genome-download hg38
-gffread -w hg38_cds.fa -g hg38.fa hg38_ncbiRefSeq.gtf && rm hg38.fa
-
-/path/to/annotate_my_genomes/bin/genome-download mm10
-gffread -w mm10_cds.fa -g mm10.fa mm10_ncbiRefSeq.gtf && rm mm10.fa
-
-/path/to/annotate_my_genomes/bin/genome-download rn6
-gffread -w rn6_cds.fa -g rn6.fa rn6_ncbiRefSeq.gtf && rm rn6.fa
-
-/path/to/annotate_my_genomes/bin/genome-download bosTau9
-gffread -w bosTau9_cds.fa -g bosTau9.fa bosTau9_ncbiRefSeq.gtf && rm bosTau9.fa
-
-/path/to/annotate_my_genomes/bin/genome-download xenTro9
-gffread -w xenTro9_cds.fa -g xenTro9.fa xenTro9_ncbiRefSeq.gtf && rm xenTro9.fa
-
-cp /path/to/annotate_my_genomes/genome_1/output_files_NCBI/NCBI_transcripts.fa ./
-
-# Execute get_homologues using 10 threads, -min sequence identity of 70% and min coverage of shortest sequence of 70%
-cd ..
-perl get_homologues-est.pl -d chicken_vs_all -M -c -z -A -n 10 -S 70 -C 70
-``` 
-- Subdirectory inside "chicken_vs_all_est_homologues"  will contain the results. 
-
-### (7) Plotting transcript GC content.
+### (6) Plotting transcript GC content.
 
 In a folder, place 
 - plot_transcriptsGC.sh script (provided in this repo, in folder ./data_examples)
@@ -631,7 +581,7 @@ bash plot_transcriptsGC.sh final_annotated.gtf galGal6.fa
 File with the plot of all transcripts is called "transcript_GC_content.pdf" and GC_nuc file with contain all AT/GC content per transcript. 
 
 
-### (8) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
+### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
 Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
 
 - bam files (sorted with SAMtools)
@@ -684,7 +634,7 @@ dev.off()
 edgeR-4d_vs_7d.csv file contain list of DEGs with adjusted-p-value and DEGs_plotting.pdf contain the relevant plot. To see parameter explanation of EnhancedVolcano, see this page: https://bioconductor.org/packages/release/bioc/vignettes/EnhancedVolcano/inst/doc/EnhancedVolcano.html
 
 
-## (9) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+## (8) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
@@ -729,57 +679,7 @@ EnhancedVolcano(out$table,
 dev.off()
 ```
 
-## (10) Ex90N50 value of my transcriptome:
-
-By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
-
-1) Use salmon to quantify reads mapped to each transcriptome:
-```
-# Activate proper conda enviroment
-conda activate salmon
-#
-salmon index -t NCBI_transcripts.fa -i NCBI_index -p 40
-salmon quant -i ./NCBI_index/ -l A -1 forward.illumina.fastq.gz -2 reverse.illumina.fastq.gz -o NCBI_quantification
-```
-2) Then, to find the transcripts that accounts the 90% of the expressed transcripts, do:
-
-```
-cd NCBI_quantification/
-sort -k 5 -nr quant.sf > sorted
-awk 'NR==FNR{a = a + $5;next} {c = ($5/a)*100;print $1"\t"$5"\t"c }' sorted sorted > percentages
-awk '{s+=$3} END {print s}' percentages
-awk '\
-    BEGIN { \
-        s = 0; \
-    } \
-    { \
-        s += $3; \
-        if (s >= 90) { \
-            print $0; \
-            exit; \
-        } \
-    }' percentages
-```
-The latter will output the last transcript that should be account for Ex90N50 calculation. In example:  
-
-```
-STRG.10135.3    1675.780        0.00157262
-```
-Third column of this line (0.00157262) can be used to filter 90% of the expressed transcriptome as follows:  
-```
-awk '$3>=0.00157262 {print $1}' percentages > percentages_filtered
-```
-3) Last, intersect transcriptome (fasta) with "percentages_filtered" file and calculate N50 as follows:
-```
-seqkit fx2tab NCBI_transcripts.fa > NCBI_transcripts.tab
-grep -w -F -f percentages_filtered NCBI_transcripts.tab > transcripts_filtered.tab
-seqkit tab2fx transcripts_filtered.tab > Ex90N50.fa
-prinseq-lite.pl -fasta Ex90N50.fa -stats_all
-```
-N50 value (in this case Ex90N50) will be reported along with other statistics. 
-
-
-### (11) Differential exon usage analysis with DEXSeq 
+### (9) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
@@ -863,3 +763,52 @@ dev.off()
 ```
 The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
 
+
+## (10) Ex90N50 value of my transcriptome:
+
+By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
+
+1) Use salmon to quantify reads mapped to each transcriptome:
+```
+# Activate proper conda enviroment
+conda activate salmon
+#
+salmon index -t NCBI_transcripts.fa -i NCBI_index -p 40
+salmon quant -i ./NCBI_index/ -l A -1 forward.illumina.fastq.gz -2 reverse.illumina.fastq.gz -o NCBI_quantification
+```
+2) Then, to find the transcripts that accounts the 90% of the expressed transcripts, do:
+
+```
+cd NCBI_quantification/
+sort -k 5 -nr quant.sf > sorted
+awk 'NR==FNR{a = a + $5;next} {c = ($5/a)*100;print $1"\t"$5"\t"c }' sorted sorted > percentages
+awk '{s+=$3} END {print s}' percentages
+awk '\
+    BEGIN { \
+        s = 0; \
+    } \
+    { \
+        s += $3; \
+        if (s >= 90) { \
+            print $0; \
+            exit; \
+        } \
+    }' percentages
+```
+The latter will output the last transcript that should be account for Ex90N50 calculation. In example:  
+
+```
+STRG.10135.3    1675.780        0.00157262
+```
+Third column of this line (0.00157262) can be used to filter 90% of the expressed transcriptome as follows:  
+```
+awk '$3>=0.00157262 {print $1}' percentages > percentages_filtered
+```
+3) Last, intersect transcriptome (fasta) with "percentages_filtered" file and calculate N50 as follows:
+```
+seqkit fx2tab NCBI_transcripts.fa > NCBI_transcripts.tab
+grep -w -F -f percentages_filtered NCBI_transcripts.tab > transcripts_filtered.tab
+seqkit tab2fx transcripts_filtered.tab > Ex90N50.fa
+prinseq-lite.pl -fasta Ex90N50.fa -stats_all
+```
+N50 value (in this case Ex90N50) will be reported along with other statistics. 
