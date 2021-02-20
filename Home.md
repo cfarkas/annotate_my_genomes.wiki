@@ -445,11 +445,8 @@ python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_
 
 ## Removing queries with no hits
 awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results.txt
-
-### Removing queries without associated gene id
-grep "GN=" parsed_results.tab > homolog_candidates.tabular
 ```
-homolog_candidates.tabular will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
+parsed_results.tab will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
 
 
 ### (6) rnaQUAST analysis of my transcriptome 
