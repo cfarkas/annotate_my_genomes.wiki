@@ -340,12 +340,12 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 - For mouse assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
 ./genome-download mm10
-./annotate-my-genomes target.gtf mm10.gtf mm10.fa 15
+./annotate-my-genomes -a target.gtf -r mm10.gtf -g mm10.fa -t 15
 ```
 - For rabbit assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
 ./genome-download oryCun2
-./annotate-my-genomes target.gtf oryCun2.gtf oryCun2.fa 15
+./annotate-my-genomes -a target.gtf -r oryCun2.gtf -g oryCun2.fa -t 15
 ```
 ## Adding NCBI annotations
 Users can add annotations from NCBI by using the three outputs from ./genome-download program by using ./add-ncbi-annotation. 
@@ -355,7 +355,7 @@ As example, the pipeline will work as follows (chicken assembly, inside test fol
 ./genome-download galGal6
 
 # Running the pipeline on StringTie.gtf, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 15 threads for processing:
-./add-ncbi-annotation StringTie.gtf galGal6_ncbiRefSeq.gtf galGal6.gtf galGal6.fa 15
+./add-ncbi-annotation -a StringTie.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -t 15
 ```
 final_annotated.gtf (located in output_files_NCBI) will contained the merged NCBI-updated annotation (in UCSC coordinates).
 
@@ -380,7 +380,7 @@ tac gene_counts | sed "1,5{d}" | tac > count_table
 
 To obtain basic transcriptome metrics, users will need final_annotated.gtf file (output from this pipeline) and the reference genome in fasta format as inputs of transcriptome_metrics.sh script. The metrics can be obtained as follows:
 ``` 
-bash /path/to/annotate_my_genomes/additional_scripts/transcriptome_metrics.sh final_annotated.gtf /path/to/genome.fasta
+bash /path/to/annotate_my_genomes/additional_scripts/transcriptome_metrics.sh -f final_annotated.gtf -g /path/to/genome.fasta
 ``` 
 A subdirectory called transcriptome_metrics will contain gene_metrics.txt and transcriptome_metrics.txt files, containing the classification of novel and reconciled coding/non-coding genes and transcripts, respectively. 
 
@@ -416,7 +416,7 @@ awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab && rm gene_id.1.tab
 genome-download galGal6
 
 # Generate "commands" file using provided list of genes 
-awk '{print "./get-transcripts final_annotated.gtf galGal6.fa " $0}' gene_id.tab > commands
+awk '{print "./get-transcripts -f final_annotated.gtf -g galGal6.fa " $0}' gene_id.tab > commands
 
 # Execute "commands" file
 bash commands
