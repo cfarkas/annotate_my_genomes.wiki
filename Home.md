@@ -451,7 +451,7 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results
 ```
 - parsed_results.tab will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
 
-- An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization. Users can submit novel-prot.fa file in the server and obtain the annotation of the novel proteins. 
+- An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit novel-prot.fa file in the server and obtain the annotation of these predicted proteins using curated evidence. 
 
 
 ### (6) rnaQUAST analysis of my transcriptome 
@@ -464,7 +464,7 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 "comparisons" folder will contains all the analysis.
 
 
-### (6) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
+### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
 Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
 
 - bam files (sorted with SAMtools)
@@ -517,7 +517,7 @@ dev.off()
 edgeR-4d_vs_7d.csv file contain list of DEGs with adjusted-p-value and DEGs_plotting.pdf contain the relevant plot. To see parameter explanation of EnhancedVolcano, see this page: https://bioconductor.org/packages/release/bioc/vignettes/EnhancedVolcano/inst/doc/EnhancedVolcano.html
 
 
-## (7) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+## (8) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
@@ -562,7 +562,7 @@ EnhancedVolcano(out$table,
 dev.off()
 ```
 
-### (8) Differential exon usage analysis with DEXSeq 
+### (9) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
@@ -647,7 +647,7 @@ dev.off()
 The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
 
 
-## (9) Ex90N50 value of my transcriptome:
+## (10) Ex90N50 value of my transcriptome:
 
 By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
 
