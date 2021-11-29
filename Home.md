@@ -336,17 +336,19 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 
 #### To download reference genome sequences (UCSC), use genome-download program from this repository. To check UCSC genome names, please visit: https://genome.ucsc.edu/cgi-bin/hgGateway
 
-(Optional) Edit NCPUS value in gawn_config.sh file in "genome_1" folder. Default is 10
+(Optional) Edit NCPUS value in gawn_config.sh file in annotate_my_genomes folder. Default is 10
 
 - For mouse assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
+mkdir output1
 ./genome-download mm10
-./annotate-my-genomes -a target.gtf -r mm10.gtf -g mm10.fa -t 15
+./annotate-my-genomes -a target.gtf -r mm10.gtf -g mm10.fa -c /path/to/gawn_config.sh -t 15 -o output1
 ```
 - For rabbit assembly using "target.gtf" in genome_1 folder, using 15 threads for cpu processing:
 ```
+mkdir output2
 ./genome-download oryCun2
-./annotate-my-genomes -a target.gtf -r oryCun2.gtf -g oryCun2.fa -t 15
+./annotate-my-genomes -a target.gtf -r oryCun2.gtf -g oryCun2.fa -c /path/to/gawn_config.sh -t 15 -o output2
 ```
 ## Adding NCBI annotations
 Users can add annotations from NCBI by using the three outputs from ./genome-download program by using ./add-ncbi-annotation. 
@@ -356,7 +358,8 @@ As example, the pipeline will work as follows (chicken assembly, inside test fol
 ./genome-download galGal6
 
 # Running the pipeline on StringTie.gtf, using NCBI GTF (galGal6_ncbiRefSeq.gtf), UCSC GTF (galGal6.gtf), genome (galGal6.fa) and 15 threads for processing:
-./add-ncbi-annotation -a StringTie.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -t 15
+mkdir output3
+./add-ncbi-annotation -a StringTie.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c /path/to/gawn_config.sh -t 15 -o output3
 ```
 final_annotated.gtf (located in output_files_NCBI) will contained the merged NCBI-updated annotation (in UCSC coordinates).
 
