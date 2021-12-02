@@ -390,7 +390,7 @@ A subdirectory called transcriptome_metrics will contain gene_metrics.txt and tr
 
 ### (3) Detailed transcriptome annotation
 
-Inside output_files_NCBI or output_files_UCSC folders, users can execute these lines to obtain transcriptome_annotation_table.tabular file, containing detailed hits of BLASTX identification from gawn pipeline, as follows. 
+Inside output_files folder, users can execute these lines to obtain transcriptome_annotation_table.tabular file, containing detailed hits of BLASTX identification from gawn pipeline, as follows. 
 ``` 
 head -n 1 ../gawn/05_results/transcriptome_annotation_table.tsv > header.annotation
 awk '{print $1}' transcriptome.swissprot > transcriptome.hits
@@ -443,7 +443,7 @@ perl /path/to/annotate_my_genomes/additional_scripts/download_proteome_uniprot.p
 ## making blast database
 makeblastdb -in 9031.fasta -dbtype 'prot' -out 9031
 
-## Blasting novel protein sequences (using 15 threads, max targets= 1, output format=xml)
+## Blast novel protein sequences (using 15 threads, max targets= 1, output format=xml)
 blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-prot.fa -num_threads 15 -outfmt 5
 
 ## Parsing blast results (min_identity 90, min_alignment_length 100). Thanks to: https://github.com/sandyjmacdonald/blast_parser. 
