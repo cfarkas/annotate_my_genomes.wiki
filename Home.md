@@ -390,14 +390,8 @@ A subdirectory called transcriptome_metrics will contain gene_metrics.txt and tr
 
 ### (3) Detailed transcriptome annotation
 
-Inside output_files folder, users can execute these lines to obtain transcriptome_annotation_table.tabular file, containing detailed hits of BLASTX identification from gawn pipeline, as follows. 
-``` 
-head -n 1 ../gawn/05_results/transcriptome_annotation_table.tsv > header.annotation
-awk '{print $1}' transcriptome.swissprot > transcriptome.hits
-grep -w -F -f transcriptome.hits ../gawn/05_results/transcriptome_annotation_table.tsv > transcriptome.annotation
-cat header.annotation transcriptome.annotation > transcriptome_annotation_table.tabular
-rm header.annotation transcriptome.annotation transcriptome.hits
-``` 
+Please see: https://github.com/cfarkas/annotate_my_genomes#post-processing-add-ncbi-annotation-outputs
+
 ### (4) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
 
 A gene list in tabular format can also be used to extract: 
@@ -467,66 +461,12 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 ```
 "comparisons" folder will contains all the analysis.
 
-
-### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (no replicates) using annotate_my_genomes output GTF
-Suppose you want to plot DEGs between two conditions (in this case, we will plot gene counts from 4-day RNA (HH23) and 7-day RNA (HH30) obtained with PacBio technology). To quantify at the gene level, you will need in a folder:
-
-- bam files (sorted with SAMtools)
-- final_annotated.gtf file (obtained with annotate_my_genomes pipeline)
-
-and execute in a terminal: 
-
-```
-htseq-count -t transcript --stranded=no --format bam HH23.bam HH30.bam final_annotated.gtf > gene_counts
-```
-
-This file is present in this repo and you can test it. After this, open a terminal and type:
-
-```
-# Open R
-R
-data <- read.table("gene_counts", header=F)
-data1 <- data[,-1]
-rownames(data1) <- data[,1]
-colnames(data1) <- c("4d","7d")
-head(data1)
-
-##### Differential expression #####
-
-library(edgeR)
-library(EnhancedVolcano)
-
-d <- DGEList(counts=data1, group=c(1,2), lib.size=colSums(data1))
-bcv <- 0.2
-et <- exactTest(d, dispersion=bcv^2)
-out <- topTags(et, n=Inf, adjust.method="BH")
-keep <- out$table$FDR <= 0.05 & abs(out$table$logFC) >= 0.5
-out[keep,]
-write.table(out, file = "edgeR-4d_vs_7d.csv", sep = ",", col.names = NA, qmethod = "double")
-
-##### Plotting #####
-pdf("DEGs_plotting.pdf", height=11, width=15)
-EnhancedVolcano(out$table,
-  lab = rownames(out$table),
-  x = 'logFC',
-  y = 'FDR',
-  xlim = c(-8, 8),
-  title = 'HH23 versus HH30',
-  pCutoff = 10e-04,
-  FCcutoff = 3,
-  transcriptLabSize = 4.0,
-  transcriptPointSize = 2.0)
-dev.off()
-```
-edgeR-4d_vs_7d.csv file contain list of DEGs with adjusted-p-value and DEGs_plotting.pdf contain the relevant plot. To see parameter explanation of EnhancedVolcano, see this page: https://bioconductor.org/packages/release/bioc/vignettes/EnhancedVolcano/inst/doc/EnhancedVolcano.html
-
-
-## (8) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+## (7) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
 ```
-# BASH
+# SHELL
 htseq-count -t transcript --stranded=no --format bam E12_1.bam E12_2.bam E12_3.bam E16_1.bam E16_2.bam E16_3.bam final_annotated.gtf > gene_counts
 
 # Open R
@@ -566,7 +506,7 @@ EnhancedVolcano(out$table,
 dev.off()
 ```
 
-### (9) Differential exon usage analysis with DEXSeq 
+### (8) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
 
 ```
@@ -651,7 +591,7 @@ dev.off()
 The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
 
 
-## (10) Ex90N50 value of my transcriptome:
+## (9) Ex90N50 value of my transcriptome:
 
 By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
 
