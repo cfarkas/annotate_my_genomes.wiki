@@ -461,7 +461,7 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 ```
 "comparisons" folder will contains all the analysis.
 
-## (7) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
+### (7) I want to plot my differentially expressed genes (DEGs) between two conditions (with replicates)
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
