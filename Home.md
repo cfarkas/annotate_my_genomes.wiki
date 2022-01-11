@@ -301,6 +301,9 @@ samtools index aln_galGal6.sorted.bam -@ 15
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (-L: long read settings)
 stringtie -p 1 -L -v -a 4 -o transcripts.gtf aln_galGal6.sorted.bam
+
+# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (-L: long read settings) using Reference GTF as guide
+stringtie -p 1 -L -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf aln_galGal6.sorted.bam
 ```
 
 #### Example 2: Short and long read sequencing. If users also sequenced with Illumina, short reads can be aligned by using hisat2 (https://ccb.jhu.edu/software/hisat2/manual.shtml) and merged with minimap alignments as follows:
@@ -328,6 +331,9 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
 # If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
+
+# Using Reference GTF as guide
+stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
 # III) Usage examples
