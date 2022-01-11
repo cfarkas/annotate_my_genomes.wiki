@@ -333,7 +333,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 # If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
-# Assembly transcripts using Reference GTF as guide
+# Transcript assembly using Reference GTF as guide
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
