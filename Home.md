@@ -280,7 +280,8 @@ sudo apt-get install clustalo
 # II) Obtaining StringTie GTF file for annotation. 
 ### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
 
-#### Example 1: Alignment of long sequencing reads using minimap aligner (e.g.: against galGal6 genome from UCSC, using 30 threads). You can use gmap as well. 
+#### Example 1: Alignment of long sequencing reads using minimap2 aligner against galGal6 genome from UCSC, using 30 threads.
+ 
 ```
 # Installing minimap2
 git clone https://github.com/lh3/minimap2
@@ -306,7 +307,7 @@ stringtie -p 1 -L -v -a 4 -o transcripts.gtf aln_galGal6.sorted.bam
 stringtie -p 1 -L -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf aln_galGal6.sorted.bam
 ```
 
-#### Example 2: Short and long read sequencing. If users also sequenced with Illumina, short reads can be aligned by using hisat2 (https://ccb.jhu.edu/software/hisat2/manual.shtml) and merged with minimap alignments as follows:
+#### Example 2: Short and long read sequencing. If users also sequenced with Illumina, short reads can be aligned by using hisat2 (https://ccb.jhu.edu/software/hisat2/manual.shtml) and then merge with minimap2 alignments as follows:
 ```
 # Install hisat2
 wget ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/downloads/hisat2-2.0.4-Linux_x86_64.zip
@@ -332,7 +333,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 # If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
-# Using Reference GTF as guide
+# Assembly transcripts using Reference GTF as guide
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
 ```
 
