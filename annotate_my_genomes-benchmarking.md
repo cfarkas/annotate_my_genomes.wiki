@@ -362,8 +362,137 @@ isoseq3 cluster merged.ccs.bam merged.unpolished.bam -j 30
 isoseq3 polish merged.unpolished.transcriptset.xml merged.subreadset.xml merged.polished.bam -j 30
 cat merged.polished.hq.fasta.gz merged.polished.lq.fasta.gz > merged.polished.fasta.gz
 gunzip merged.polished.fasta.gz
-#
 ```
 #### Mus musculus
 ```
+# Directory
+cd PacBio_Mus_musculus
+
+# Genome (download with genome-download program from annotate_my_genomes)
+genome-download mm10
+
+###########################
+### Illumina alignments ###
+###########################
+
+# fastp install
+conda install -c bioconda fastp
+
+# Trimming of illumina fastq datasets
+fastp -w 16 -i SRR10266992_1.fastq -I SRR10266992_2.fastq -o SRR10266992_1.fq.gz -O SRR10266992_2.fq.gz
+fastp -w 16 -i SRR10266993_1.fastq -I SRR10266993_2.fastq -o SRR10266993_1.fq.gz -O SRR10266993_2.fq.gz
+fastp -w 16 -i SRR10266994_1.fastq -I SRR10266994_2.fastq -o SRR10266994_1.fq.gz -O SRR10266994_2.fq.gz
+
+# build hisat2 index with 30 threads
+hisat2-build mm10.fa -p 30 mm10.fa
+
+# align short illumina reads agains mm10, using 30 threads
+hisat2 -x mm10 -p 30 -1 SRR10266992_1.fq.gz -2 SRR10266992_2.fq.gz | samtools view -bS - > SRR10266992.bam
+hisat2 -x mm10 -p 30 -1 SRR10266993_1.fq.gz -2 SRR10266993_2.fq.gz | samtools view -bS - > SRR10266993.bam
+hisat2 -x mm10 -p 30 -1 SRR10266994_1.fq.gz -2 SRR10266994_2.fq.gz | samtools view -bS - > SRR10266994.bam
+
+########################
+### PacBio alignment ###
+########################
+
+samtools bam2fq m54180_190618_225637.subreads.bam > reads.fastq
+minimap2 -ax splice mm10.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
+gzip reads.fastq
+
+############################################
+### Merge PacBio and illumina alignments ###
+############################################
+
+samtools merge merged.bam SRR10266994.bam SRR10266993.bam SRR10266992.bam PacBio.bam -@ 30 -f
+samtools sort -o merged.sorted.bam merged.bam -@ 40
+samtools index merged.sorted.bam
+rm merged.bam
+```
+
+#### Homo sapiens
+```
+# Directory
+cd PacBio_Homo_sapiens
+
+# Genome (download with genome-download program from annotate_my_genomes)
+genome-download hg38
+
+########################
+### PacBio alignment ###
+########################
+
+samtools bam2fq m54119_170713_231222.subreads.bam > reads.fastq
+minimap2 -ax splice hg38.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
+gzip reads.fastq
+```
+
+#### Danio rerio
+```
+# Directory
+cd PacBio_Danio_rerio
+
+# Genome (download with genome-download program from annotate_my_genomes)
+genome-download danRer11
+
+###########################
+### Illumina alignments ###
+###########################
+
+# fastp install
+conda install -c bioconda fastp
+
+# Trimming of illumina fastq datasets
+fastp -w 16 -i SRR5865383_1.fastq -I SRR5865383_2.fastq -o SRR5865383_1.fq.gz -O SRR5865383_2.fq.gz
+fastp -w 16 -i SRR5865384_1.fastq -I SRR5865384_2.fastq -o SRR5865384_1.fq.gz -O SRR5865384_2.fq.gz
+
+# align short illumina reads agains danRer11, using 30 threads
+hisat2 -x danRer11 -p 50 -1 SRR5865383_1.fq.gz -2 SRR5865383_2.fq.gz | samtools view -bS - > SRR5865383.bam
+hisat2 -x danRer11 -p 50 -1 SRR5865384_1.fq.gz -2 SRR5865384_2.fq.gz | samtools view -bS - > SRR5865384.bam
+
+########################
+### PacBio alignment ###
+########################
+
+minimap2 -ax splice danRer11.fa SRR5865381.fastq.gz -t 30 | samtools view -bS - > SRR5865381.bam
+minimap2 -ax splice danRer11.fa SRR5865382.fastq.gz -t 30 | samtools view -bS - > SRR5865382.bam
+
+############################################
+### Merge PacBio and illumina alignments ###
+############################################
+
+samtools merge merged.bam SRR5865383.bam SRR5865384.bam SRR5865381.bam SRR5865382.bam -@ 30 -f
+samtools sort -o merged.sorted.bam merged.bam -@ 40
+samtools index merged.sorted.bam
+rm merged.bam
+```
+
+#### C. elegans
+```
+# Directory
+cd PacBio_C_elegans
+
+# Genome (download with genome-download program from annotate_my_genomes)
+genome-download ce11
+
+#########################
+### PacBio alignments ###
+#########################
+
+minimap2 -ax splice ce11.fa L1_rep1.fastq.gz -t 30 | samtools view -bS - > L1_rep1.bam
+minimap2 -ax splice ce11.fa L1_rep2.fastq.gz -t 30 | samtools view -bS - > L1_rep2.bam
+minimap2 -ax splice ce11.fa L2_rep1.fastq.gz -t 30 | samtools view -bS - > L2_rep1.bam
+minimap2 -ax splice ce11.fa L2_rep2.fastq.gz -t 30 | samtools view -bS - > L2_rep2.bam
+minimap2 -ax splice ce11.fa L3_rep1.fastq.gz -t 30 | samtools view -bS - > L3_rep1.bam
+minimap2 -ax splice ce11.fa L3_rep2.fastq.gz -t 30 | samtools view -bS - > L3_rep2.bam
+minimap2 -ax splice ce11.fa L4_rep1.fastq.gz -t 30 | samtools view -bS - > L4_rep1.bam
+minimap2 -ax splice ce11.fa L4_rep2.fastq.gz -t 30 | samtools view -bS - > L4_rep2.bam
+
+###############################
+### Merge PacBio alignments ###
+###############################
+
+samtools merge merged.bam L1_rep1.bam L1_rep2.bam L2_rep1.bam L2_rep2.bam L3_rep1.bam L3_rep2.bam L4_rep1.bam L4_rep2.bam -@ 30 -f
+samtools sort -o merged.sorted.bam merged.bam -@ 30
+samtools index merged.sorted.bam
+rm merged.bam
 ```
