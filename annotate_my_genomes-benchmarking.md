@@ -9,9 +9,13 @@
 
 At January 2022, each program was tested on Ubuntu 16.04.7 LTS (xenial) and installed as follows:
 
-1) annotate_my_genomes: see here: https://github.com/cfarkas/annotate_my_genomes#ii-installation
+#### 1) annotate_my_genomes: 
+See here: https://github.com/cfarkas/annotate_my_genomes#ii-installation
 
-2) BRAKER2:
+#### 2) BRAKER2:
+
+In my machine, ```~``` equals ```/home/wslab```
+
 ```
 ### Create conda environment
 conda config --add channels conda-forge
@@ -54,7 +58,7 @@ rm gm_key
 mv gm_key_64 gm_key
 cp gm_key ~/.gm_key
 
-# check install
+# check install as follows:
 bash check_install.bash
 
 
@@ -93,9 +97,42 @@ apt-get install --no-install-recommends python3-biopython
 cd ~/BRAKER/Augustus
 make
 
-### To run, export the following paths
+### To run BRAKER2, export the following paths
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
+```
+
+#### 3) SQANTI3:
+
+In my machine, ```~``` equals ```/home/wslab```
+
+```
+cd ~
+
+### For general users
+wget https://github.com/ConesaLab/SQANTI3/archive/refs/tags/v4.2.tar.gz
+tar -xvf v4.2.tar.gz
+
+### Create Environment
+cd SQANTI3-4.2/
+conda env create -f SQANTI3.conda_env.yml
+source activate SQANTI3.env
+conda activate SQANTI3.env
+
+### download gtfToGenePred inside SQANTI3-4.2/utilities/
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/gtfToGenePred -P /home/wslab/SQANTI3-4.2/utilities/
+chmod +x /home/wslab/SQANTI3-4.2/utilities/gtfToGenePred 
+
+### Clone and install cDNA_cupcake
+git clone https://github.com/Magdoll/cDNA_Cupcake.git
+
+# Requirements:
+# pip install Cython
+# conda install -c bioconda bcbio-gff
+
+cd /home/wslab/SQANTI3-4.2/cDNA_Cupcake/
+python setup.py build
+python setup.py install
 ```
