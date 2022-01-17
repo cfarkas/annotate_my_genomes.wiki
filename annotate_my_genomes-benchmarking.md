@@ -349,4 +349,21 @@ samtools merge PacBio_Illumina_merged.bam 4d_7d_merged.sorted.bam 41.sorted.bam 
 samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 60
 samtools index PacBio_Illumina_merged.sorted.bam -@ 60
 rm PacBio_Illumina_merged.bam
+
+########################
+### IsoSeq3 protocol ###
+########################
+
+### IsoSeq3 protocol using 30 threads
+dataset create --type SubreadSet merged.subreadset.xml m54027_190807_082031.subreads.bam m54027_190808_044316.subreads.bam m54027_191028_202826.subreads.bam m54027_191029_165345.subreads.bam
+ccs merged.subreadset.xml merged.ccs.bam --noPolish --minPasses 1 -j 30
+mv ccs_report.txt ./merged_ccs_report.txt
+isoseq3 cluster merged.ccs.bam merged.unpolished.bam -j 30
+isoseq3 polish merged.unpolished.transcriptset.xml merged.subreadset.xml merged.polished.bam -j 30
+cat merged.polished.hq.fasta.gz merged.polished.lq.fasta.gz > merged.polished.fasta.gz
+gunzip merged.polished.fasta.gz
+#
+```
+#### Mus musculus
+```
 ```
