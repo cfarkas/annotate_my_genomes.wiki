@@ -151,11 +151,101 @@ conda install -n anaCogent5.2 -c bioconda pbccs
 conda install -n anaCogent5.2 -c bioconda pbcoretools # for manipulating PacBio datasets
 conda install -n anaCogent5.2 -c bioconda bamtools    # for converting BAM to fasta
 conda install -n anaCogent5.2 -c bioconda pysam       # for making CSV reports
+conda install -c bioconda gs-tama
 ```
 
 ### Datasets:
 The programs were tested on the following datasets:
+
+#### Gallus gallus
 ```
-1
+### PacBio data (IsoSeq3)
+
+mkdir PacBio_galGal6 && cd PacBio_galGal6
+# HH23 all transcripts 
+wget -O m54027_190807_082031.subreads.bam ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887439/m54027_190807_082031.subreads.bam
+# HH23 >4kb_transcripts_enrichment
+wget -O m54027_191028_202826.subreads.bam ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887440/m54027_191028_202826.subreads.bam
+# HH30 all transcripts 
+wget -O m54027_190808_044316.subreads.bam ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887441/m54027_190808_044316.subreads.bam
+# HH30 >4kb_transcripts_enrichment 
+wget -O m54027_191029_165345.subreads.bam ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887442/m54027_191029_165345.subreads.bam
+
+### Illumina data (paired-end)
+
+# HH23 rep1
+wget -O 41-A3_S1_R1_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887419/41-A3_S1_R1_001.fastq.gz
+wget -O 41-A3_S1_R2_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887419/41-A3_S1_R2_001.fastq.gz
+
+# HH23 rep2
+wget -O 41-B3_S2_R1_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887420/41-B3_S2_R1_001.fastq.gz
+wget -O 41-B3_S2_R2_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887420/41-B3_S2_R2_001.fastq.gz
+
+# HH30 rep1
+wget -O 71-A4_S3_R1_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887421/71-A4_S3_R1_001.fastq.gz
+wget -O 71-A4_S3_R2_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887421/71-A4_S3_R2_001.fastq.gz
+
+# HH30 rep2
+wget -O 71-B4_S4_R1_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887422/71-B4_S4_R1_001.fastq.gz
+wget -O 71-B4_S4_R2_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887422/71-B4_S4_R2_001.fastq.gz
+```
+
+#### Mus musculus
+```
+mkdir PacBio_Mus_musculus && cd PacBio_Mus_musculus
+
+### PacBio data (IsoSeq3)
+# GSM4118746: C57/BL6J oocyte cells pacbio; Mus musculus; RNA-Seq
+wget -O m54180_190618_225637.subreads.bam https://sra-pub-src-2.s3.amazonaws.com/SRR10267009/m54180_190618_225637.subreads.bam 
+
+### Illumina (paired-end)
+prefetch --max-size 800G -O ./ SRR10266994    # GSM4118734: C57/BL6J oocyte cells rep2; Mus musculus; RNA-Seq
+prefetch --max-size 800G -O ./ SRR10266993    # GSM4118733: C57/BL6J oocyte cells rep1; Mus musculus; RNA-Seq
+prefetch --max-size 800G -O ./ SRR10266992    # GSM4118733: C57/BL6J oocyte cells rep1; Mus musculus; RNA-Seq
+fastq-dump --split-files SRR10266992.sra
+fastq-dump --split-files SRR10266993.sra
+fastq-dump --split-files SRR10266994.sra
+```
+
+#### Homo sapiens
+```
+mkdir PacBio_Homo_sapiens && cd PacBio_Homo_sapiens
+
+# PacBio data (IsoSeq)
+wget -O m54119_170713_231222.subreads.bam https://zenodo.org/record/1581809/files/m54119_170713_231222.subreads.bam?download=1
+wget -O m54119_170713_231222.subreads.bam.pbi https://zenodo.org/record/1581809/files/m54119_170713_231222.subreads.bam.pbi?download=1
+```
+
+### Danio rerio
+
+```
+mkdir PacBio_Danio_rerio && cd PacBio_Danio_rerio
+
+### PacBio data (fastq files)
+prefetch --max-size 800G -O ./ SRR5865381      # GSM2717135: long-reads preZGA; Danio rerio; RNA-Seq
+prefetch --max-size 800G -O ./ SRR5865382      # GSM2717136: long-reads postZGA; Danio rerio; RNA-Seq
+fastq-dump SRR5865381.sra
+fastq-dump SRR5865382.sra
+cat SRR5865381.fastq.gz SRR5865382.fastq.gz > long_reads.fastq.gz
+gunzip long_reads.fastq.gz
+
+### illumina data (paired-end)
+prefetch --max-size 800G -O ./ SRR5865383      # GSM2717137: short-reads preZGA; Danio rerio; RNA-Seq
+prefetch --max-size 800G -O ./ SRR5865384      # GSM2717138: short-reads postZGA; Danio rerio; RNA-Seq
+fastq-dump --split-files SRR5865383.sra
+fastq-dump --split-files SRR5865384.sra
+```
+
+### C. elegans
+```
+### PacBio data (fastq files)
+wget -O L1_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245464/L1_rep1.fastq.gz
+wget -O L1_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245465/L1_rep2.fastq.gz
+wget -O L2_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245466/L2_rep1.fastq.gz
+wget -O L2_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245467/L2_rep2.fastq.gz
+wget -O L3_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245468/L3_rep1.fastq.gz
+wget -O L3_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245469/L3_rep2.fastq.gz
+wget -O L4_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245470/L4_rep1.fastq.gz
+wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_rep2.fastq.gz
 ```
 
