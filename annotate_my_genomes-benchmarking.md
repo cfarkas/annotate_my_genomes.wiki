@@ -5,7 +5,7 @@
 - SQANTI3 (https://github.com/ConesaLab/SQANTI3)
 - Augustus (https://github.com/Gaius-Augustus/Augustus)
 
-### Installation of each program:
+## Installation of each program:
 
 At January 2022, each program was tested on Ubuntu 16.04.7 LTS (xenial) and installed as follows:
 
@@ -154,7 +154,7 @@ conda install -n anaCogent5.2 -c bioconda pysam       # for making CSV reports
 conda install -c bioconda gs-tama
 ```
 
-### Datasets:
+## Datasets:
 The programs were tested on the following datasets:
 
 #### Gallus gallus
