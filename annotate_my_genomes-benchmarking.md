@@ -1,1 +1,101 @@
-### Benchmarking
+## Benchmarking:
+
+  We benchmarked annotate_my_genomes performance against:
+- BRAKER2 (https://github.com/Gaius-Augustus/BRAKER)
+- SQANTI3 (https://github.com/ConesaLab/SQANTI3)
+- Augustus (https://github.com/Gaius-Augustus/Augustus)
+
+### Installation of each program:
+
+At January 2022, each program was tested on Ubuntu 16.04.7 LTS (xenial) and installed as follows:
+
+1) annotate_my_genomes: see here: https://github.com/cfarkas/annotate_my_genomes#ii-installation
+
+2) BRAKER2:
+```
+### Create conda environment
+conda config --add channels conda-forge
+conda config --add channels bioconda
+conda create -n braker2 braker2
+conda activate braker2
+
+### Dependencies
+conda install -c anaconda perl
+conda install -c bioconda perl-app-cpanminus
+conda install -c bioconda perl-hash-merge
+conda install -c bioconda perl-parallel-forkmanager
+conda install -c bioconda perl-scalar-util-numeric
+conda install -c bioconda perl-yaml
+conda install -c bioconda perl-class-data-inheritable
+conda install -c bioconda perl-exception-class
+conda install -c bioconda perl-test-pod
+conda install -c anaconda biopython
+conda install -c bioconda perl-file-which # skip if you are not comparing to reference annotation
+conda install -c bioconda perl-mce
+conda install -c bioconda perl-threaded
+conda install -c bioconda perl-list-util
+conda install -c bioconda perl-math-utils
+conda install -c bioconda cdbtools
+
+### The following Perl modules are required:
+sudo cpanm YAML
+sudo cpanm Hash::Merge
+sudo cpanm Parallel::ForkManager
+sudo cpanm MCE::Mutex
+sudo cpanm Thread::Queue
+sudo cpanm threads
+
+### clone repository
+git clone https://github.com/Gaius-Augustus/BRAKER.git
+
+### Unpack gmes_linux_64_4.tar.gz inside BRAKER folder and:
+cd ~/BRAKER/gmes_linux_64_4
+rm gm_key
+mv gm_key_64 gm_key
+cp gm_key ~/.gm_key
+
+# check install
+bash check_install.bash
+
+
+### Installing AUGUSTUS
+
+cd ~/BRAKER/
+
+conda install -c anaconda cmake
+
+sudo -i 
+
+apt-get update
+apt-get install build-essential wget git autoconf
+
+# Install dependencies for AUGUSTUS comparative gene prediction mode (CGP)
+apt-get install libgsl-dev libboost-all-dev libsuitesparse-dev liblpsolve55-dev
+apt-get install libsqlite3-dev libmysql++-dev
+
+# Install dependencies for the optional support of gzip compressed input files
+apt-get install libboost-iostreams-dev zlib1g-dev
+
+# Install dependencies for bam2hints and filterBam
+apt-get install libbamtools-dev zlib1g-dev
+
+# Install additional dependencies for bam2wig
+apt-get install samtools libhts-dev
+
+# Install additional dependencies for homGeneMapping and utrrnaseq
+apt-get install libboost-all-dev
+
+# Install additional dependencies for scripts
+apt-get install cdbfasta diamond-aligner libfile-which-perl libparallel-forkmanager-perl libyaml-perl libdbd-mysql-perl
+apt-get install --no-install-recommends python3-biopython
+
+# make Augustus
+cd ~/BRAKER/Augustus
+make
+
+### To run, export the following paths
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+```
