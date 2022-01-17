@@ -288,29 +288,65 @@ hisat2 -x galGal6.fa -p 50 -1 71-B4_S4_R1_001.fq.gz -2 71-B4_S4_R2_001.fq.gz | s
 samtools sort 41.bam -@ 50 > 41.sorted.bam
 samtools sort 42.bam -@ 50 > 41.sorted.bam
 samtools sort 71.bam -@ 50 > 71.sorted.bam
-samtools sort 72.bam -@ 50 > 72.sorted.bam\
+samtools sort 72.bam -@ 50 > 72.sorted.bam
 
 # index bam files
-samtools index 41.sorted.bam -@ 15
-samtools index 42.sorted.bam -@ 15
-samtools index 71.sorted.bam -@ 15
-samtools index 72.sorted.bam -@ 15
+samtools index 41.sorted.bam -@ 15 && rm 41.bam
+samtools index 42.sorted.bam -@ 15 && rm 42.bam
+samtools index 71.sorted.bam -@ 15 && rm 71.bam
+samtools index 72.sorted.bam -@ 15 && rm 72.bam
 
 
 #############################################
-### PacBio standard read lenght alignment ###
+### PacBio standard read length alignment ###
 #############################################
 
-samtools bam2fq m54027_190807_082031.subreads.bam > reads_HH30_1.fastq
-samtools bam2fq m54027_190808_044316.subreads.bam > reads_HH30_2.fastq
+samtools bam2fq m54027_190807_082031.subreads.bam > reads_HH23_s.fastq
+samtools bam2fq m54027_190808_044316.subreads.bam > reads_HH30_s.fastq
 
-minimap2 -ax splice galGal6.fa reads_HH30_1.fastq > aln_HH30_1.sam -t 30
-minimap2 -ax splice galGal6.fa reads_HH30_2.fastq > aln_HH30_2.sam -t 30
+minimap2 -ax splice galGal6.fa reads_HH23_s.fastq > aln_HH23_s.sam -t 30
+minimap2 -ax splice galGal6.fa reads_HH30_s.fastq > aln_HH30_s.sam -t 30
 
 # SAM to bam 
+samtools view -S -b aln_HH23_s.sam > aln_HH23_s.bam --threads 30
+samtools sort aln_HH23_s.bam> aln_HH23_s.sorted.bam --threads 30 && samtools index aln_HH23_s.sorted.bam -@ 30
+rm aln_HH23_s.sam
 
-samtools view -S -b aln_galGal6.sam > aln_4_galGal6.bam --threads 30
-samtools sort aln_4_galGal6.bam> aln_4_galGal6.sorted.bam --threads 40
-samtools index aln_4_galGal6.sorted.bam -@ 40
+samtools view -S -b aln_HH30_s.sam > aln_HH30_s.bam --threads 30
+samtools sort aln_HH30_s.bam> aln_HH30_s.sorted.bam --threads 30 && samtools index aln_HH30_s.sorted.bam -@ 30
+rm aln_HH30_s.sam
 
+#########################################
+### PacBio long read length alignment ###
+#########################################
+
+samtools bam2fq m54027_191028_202826.subreads.bam > reads_HH23_l.fastq
+samtools bam2fq m54027_191029_165345.subreads.bam > reads_HH30_l.fastq
+
+minimap2 -ax splice galGal6.fa reads_HH23_l.fastq > aln_HH23_l.sam -t 30
+minimap2 -ax splice galGal6.fa reads_HH30_l.fastq > aln_HH30_l.sam -t 30
+
+# SAM to bam 
+samtools view -S -b aln_HH23_l.sam > aln_HH23_l.bam --threads 30
+samtools sort aln_HH23_l.bam > aln_HH23_l.sorted.bam --threads 30 && samtools index aln_HH23_l.sorted.bam -@ 30
+rm aln_HH23_l.sam
+
+samtools view -S -b aln_HH30_l.sam > aln_HH30_l.bam --threads 30
+samtools sort aln_HH30_l.bam > aln_HH30_l.sorted.bam --threads 30 && samtools index aln_HH30_l.sorted.bam -@ 30
+rm aln_HH30_l.sam
+
+############################################
+### Merge PacBio and illumina alignments ###
+############################################
+
+# PacBio
+samtools merge 4d_7d_merged.bam aln_HH23_s.sorted.bam aln_HH30_s.sorted.bam aln_HH23_l.sorted.bam aln_HH30_l.sorted.bam -@ 30 --reference galGal6.fa  
+samtools sort -o 4d_7d_merged.sorted.bam 4d_7d_merged.bam -@ 30 && samtools index 4d_7d_merged.sorted.bam -@ 30
+rm 4d_7d_merged.bam
+
+# all
+samtools merge PacBio_Illumina_merged.bam 4d_7d_merged.sorted.bam 41.sorted.bam 42.sorted.bam 71.sorted.bam 72.sorted.bam -@ 60 -f
+samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 60
+samtools index PacBio_Illumina_merged.sorted.bam -@ 60
+rm PacBio_Illumina_merged.bam
 ```
