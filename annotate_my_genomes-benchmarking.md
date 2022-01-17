@@ -155,7 +155,7 @@ conda install -c bioconda gs-tama
 ```
 
 ## Datasets:
-The programs were tested on the following datasets:
+We tested each pipeline on the following datasets:
 
 #### Gallus gallus
 ```
@@ -251,7 +251,7 @@ wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_r
 
 ### Alignments, PacBio data processing and GTF obtention:
 
-The sequencing datasets were processed on each species as follows:
+We processed sequencing datasets per species as follows:
 
 #### Gallus gallus
 
@@ -296,6 +296,11 @@ samtools index 42.sorted.bam -@ 15 && rm 42.bam
 samtools index 71.sorted.bam -@ 15 && rm 71.bam
 samtools index 72.sorted.bam -@ 15 && rm 72.bam
 
+# Merge illumina bam files
+samtools merge Illumina_merged.bam 41.sorted.bam 42.sorted.bam 71.sorted.bam 72.sorted.bam -@ 30 -f
+samtools sort -o Illumina_merged.sorted.bam Illumina_merged.bam -@ 30
+samtools index Illumina_merged.sorted.bam -@ 30
+rm Illumina_merged.bam
 
 #############################################
 ### PacBio standard read length alignment ###
@@ -345,9 +350,9 @@ samtools sort -o 4d_7d_merged.sorted.bam 4d_7d_merged.bam -@ 30 && samtools inde
 rm 4d_7d_merged.bam
 
 # all
-samtools merge PacBio_Illumina_merged.bam 4d_7d_merged.sorted.bam 41.sorted.bam 42.sorted.bam 71.sorted.bam 72.sorted.bam -@ 60 -f
-samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 60
-samtools index PacBio_Illumina_merged.sorted.bam -@ 60
+samtools merge PacBio_Illumina_merged.bam 4d_7d_merged.sorted.bam 41.sorted.bam 42.sorted.bam 71.sorted.bam 72.sorted.bam -@ 30 -f
+samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 30
+samtools index PacBio_Illumina_merged.sorted.bam -@ 30
 rm PacBio_Illumina_merged.bam
 
 ########################
@@ -496,3 +501,160 @@ samtools sort -o merged.sorted.bam merged.bam -@ 30
 samtools index merged.sorted.bam
 rm merged.bam
 ```
+## Pipeline execution:
+
+We executed the pipelines on each species as follows:
+
+#### Gallus gallus
+```
+# Directory
+cd PacBio_galGal6
+
+######################
+### GTF generation ###
+######################
+
+git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repository, install if necessary. 
+conda activate annotate_my_genomes
+
+mkdir illumina_alone
+mkdir PacBio+Illumina
+
+### Illumina GTF
+stringtie -p 1 -j 2 -c 2 -v -a 4 -o ./illumina_alone/illumina_transcripts.gtf Illumina_merged.sorted.bam
+
+### Illumina + PacBio GTF
+stringtie -p 1 -j 2 -c 2 -v -a 4 -o ./PacBio+Illumina/transcripts.gtf PacBio_Illumina_merged.sorted.bam
+
+### Illumina + PacBio GTF guided
+stringtie -p 1 -j 2 -c 2 -v -a 4 -o ./PacBio+Illumina/transcripts-guided.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
+
+####################################
+### annotate_my_genomes pipeline ###
+####################################
+
+#### annotate_my_genomes (illumina + PacBio)
+
+# set gawn_config.sh with 30 threads
+mkdir output-add-ncbi-annotation
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-add-ncbi-annotation
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+#### annotate_my_genomes (illumina + PacBio, guided)
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts-guided.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-add-ncbi-annotation
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+#### annotate_my_genomes (illumina alone)
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a illumina_transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-add-ncbi-annotation
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+########################
+### BRAKER2 pipeline ###
+########################
+
+#### test1 with: PacBio_Illumina_merged.sorted.bam
+
+conda activate braker2
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=PacBio_Illumina_merged.sorted.bam
+
+#### test2 with: Illumina_merged.sorted.bam
+
+conda activate braker2
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=Illumina_merged.sorted.bam
+
+#### test3 with Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
+
+# Downloading Gallus gallus proteome 9031
+conda activate annotate_my_genomes
+perl ./annotate_my_genomes/additional_scripts/download_proteome_uniprot.pl 9031
+
+conda activate braker2
+
+# see and fix this issue with diamond: https://github.com/Gaius-Augustus/BRAKER/issues/430
+cd /home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/dependencies/
+
+# downloading diamond tool
+wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux64.tar.gz
+gunzip diamond-linux64.tar.gz
+tar -xvf diamond-linux64.tar
+
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=Illumina_merged.sorted.bam
+
+#### test4 with PacBio_Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
+
+# Downloading Gallus gallus proteome 9031
+conda activate annotate_my_genomes
+perl ./annotate_my_genomes/additional_scripts/download_proteome_uniprot.pl 9031
+
+conda activate braker2
+
+# see and fix this issue with diamond: https://github.com/Gaius-Augustus/BRAKER/issues/430
+cd /home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/dependencies/
+
+# downloading diamond tool
+wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux64.tar.gz
+gunzip diamond-linux64.tar.gz
+tar -xvf diamond-linux64.tar
+
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=PacBio_Illumina_merged.sorted.bam
+
+########################
+### SQANTI3 pipeline ###
+########################
+
+# Using merged.polished.fasta, output from IsoSeq3 pipeline
+
+#### SQANTI3 (finished with errors)
+
+cd PacBio_galGal6/
+
+conda activate SQANTI3.env
+begin=`date +%s`
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
+python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta merged.polished.fasta galGal6_ncbiRefSeq.gtf galGal6.fa
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+```
+
