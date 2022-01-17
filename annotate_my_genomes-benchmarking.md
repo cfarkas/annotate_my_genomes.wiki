@@ -136,3 +136,26 @@ cd /home/wslab/SQANTI3-4.2/cDNA_Cupcake/
 python setup.py build
 python setup.py install
 ```
+
+#### 4) IsoSeq3 (required to assemble transcripts to run SQANTI3)
+```
+# See here: https://github.com/PacificBiosciences/IsoSeq_SA3nUP/wiki/Tutorial%3A-Installing-and-Running-Iso-Seq-3-using-Conda
+
+# Environment and installation:
+conda create -n anaCogent5.2 python=3.7 anaconda
+conda activate anaCogent5.2
+conda install -n anaCogent5.2 biopython
+conda install -n anaCogent5.2 -c http://conda.anaconda.org/cgat bx-python
+conda install -n anaCogent5.2 -c bioconda isoseq3
+conda install -n anaCogent5.2 -c bioconda pbccs
+conda install -n anaCogent5.2 -c bioconda pbcoretools # for manipulating PacBio datasets
+conda install -n anaCogent5.2 -c bioconda bamtools    # for converting BAM to fasta
+conda install -n anaCogent5.2 -c bioconda pysam       # for making CSV reports
+```
+
+### Datasets:
+The programs were tested on the following datasets:
+```
+1
+```
+
