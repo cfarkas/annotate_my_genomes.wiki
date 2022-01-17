@@ -216,7 +216,7 @@ wget -O m54119_170713_231222.subreads.bam https://zenodo.org/record/1581809/file
 wget -O m54119_170713_231222.subreads.bam.pbi https://zenodo.org/record/1581809/files/m54119_170713_231222.subreads.bam.pbi?download=1
 ```
 
-### Danio rerio
+#### Danio rerio
 
 ```
 mkdir PacBio_Danio_rerio && cd PacBio_Danio_rerio
@@ -236,7 +236,7 @@ fastq-dump --split-files SRR5865383.sra
 fastq-dump --split-files SRR5865384.sra
 ```
 
-### C. elegans
+#### C. elegans
 ```
 ### PacBio data (fastq files)
 wget -O L1_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245464/L1_rep1.fastq.gz
@@ -249,3 +249,68 @@ wget -O L4_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245470/L4_r
 wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_rep2.fastq.gz
 ```
 
+### Alignments, PacBio data processing and GTF obtention:
+
+The sequencing datasets were processed on each species as follows:
+
+#### Gallus gallus
+
+```
+# Directory
+cd PacBio_galGal6
+
+# Genome (download with genome-download program from annotate_my_genomes)
+genome-download galGal6
+
+###########################
+### Illumina alignments ###
+###########################
+
+# fastp install
+conda install -c bioconda fastp
+
+# Trimming of illumina fastq datasets
+fastp -w 16 -i 41-A3_S1_R1_001.fastq.gz -I 41-A3_S1_R2_001.fastq.gz -o 41-A3_S1_R1_001.fq.gz -O 41-A3_S1_R2_001.fq.gz
+fastp -w 16 -i 41-B3_S2_R1_001.fastq.gz -I 41-B3_S2_R2_001.fastq.gz -o 41-B3_S2_R1_001.fq.gz -O 41-B3_S2_R2_001.fq.gz
+fastp -w 16 -i 71-A4_S3_R1_001.fastq.gz -I 71-A4_S3_R2_001.fastq.gz -o 71-A4_S3_R1_001.fq.gz -O 71-A4_S3_R2_001.fq.gz
+fastp -w 16 -i 71-B4_S4_R1_001.fastq.gz -I 71-B4_S4_R2_001.fastq.gz -o 71-B4_S4_R1_001.fq.gz -O 71-B4_S4_R2_001.fq.gz
+
+# build hisat2 index with 30 threads
+hisat2-build galGal6.fa -p 30 galGal6.fa
+
+# align short illumina reads agains galGal6, using 30 threads
+hisat2 -x galGal6.fa -p 50 -1 41-A3_S1_R1_001.fq.gz -2 41-A3_S1_R2_001.fq.gz | samtools view -bS - > 41.bam
+hisat2 -x galGal6.fa -p 50 -1 41-B3_S2_R1_001.fq.gz -2 41-B3_S2_R2_001.fq.gz | samtools view -bS - > 42.bam
+hisat2 -x galGal6.fa -p 50 -1 71-A4_S3_R1_001.fq.gz -2 71-A4_S3_R2_001.fq.gz | samtools view -bS - > 71.bam
+hisat2 -x galGal6.fa -p 50 -1 71-B4_S4_R1_001.fq.gz -2 71-B4_S4_R2_001.fq.gz | samtools view -bS - > 72.bam
+
+# sorting bam files
+samtools sort 41.bam -@ 50 > 41.sorted.bam
+samtools sort 42.bam -@ 50 > 41.sorted.bam
+samtools sort 71.bam -@ 50 > 71.sorted.bam
+samtools sort 72.bam -@ 50 > 72.sorted.bam\
+
+# index bam files
+samtools index 41.sorted.bam -@ 15
+samtools index 42.sorted.bam -@ 15
+samtools index 71.sorted.bam -@ 15
+samtools index 72.sorted.bam -@ 15
+
+
+#############################################
+### PacBio standard read lenght alignment ###
+#############################################
+
+samtools bam2fq m54027_190807_082031.subreads.bam > reads_HH30_1.fastq
+samtools bam2fq m54027_190808_044316.subreads.bam > reads_HH30_2.fastq
+
+minimap2 -ax splice galGal6.fa reads_HH30_1.fastq > aln_HH30_1.sam -t 30
+minimap2 -ax splice galGal6.fa reads_HH30_2.fastq > aln_HH30_2.sam -t 30
+
+# SAM to bam 
+
+samtools view -S -b aln_galGal6.sam > aln_4_galGal6.bam --threads 30
+samtools sort aln_4_galGal6.bam> aln_4_galGal6.sorted.bam --threads 40
+samtools index aln_4_galGal6.sorted.bam -@ 40
+
+```
