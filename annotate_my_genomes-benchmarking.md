@@ -249,7 +249,7 @@ wget -O L4_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245470/L4_r
 wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_rep2.fastq.gz
 ```
 
-### Alignments, PacBio data processing and GTF obtention:
+### Alignments, and pipeline executions:
 
 We processed sequencing datasets per species as follows:
 
@@ -448,6 +448,7 @@ end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
 
+
 ########################
 ### BRAKER2 pipeline ###
 ########################
@@ -490,6 +491,8 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
+### RUN
+
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
 echo $AUGUSTUS_CONFIG_PATH
@@ -514,6 +517,8 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
+### RUN
+
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
 echo $AUGUSTUS_CONFIG_PATH
@@ -528,6 +533,8 @@ braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --sp
 cd PacBio_Mus_musculus
 
 # Genome (download with genome-download program from annotate_my_genomes)
+git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repository, install if necessary. 
+conda activate annotate_my_genomes
 genome-download mm10
 
 ###########################
@@ -558,6 +565,7 @@ samtools bam2fq m54180_190618_225637.subreads.bam > reads.fastq
 minimap2 -ax splice mm10.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
 gzip reads.fastq
 
+
 ############################################
 ### Merge PacBio and illumina alignments ###
 ############################################
@@ -566,6 +574,115 @@ samtools merge merged.bam SRR10266994.bam SRR10266993.bam SRR10266992.bam PacBio
 samtools sort -o merged.sorted.bam merged.bam -@ 40
 samtools index merged.sorted.bam
 rm merged.bam
+
+
+########################
+### IsoSeq3 pipeline ###
+########################
+
+conda activate anaCogent5.2
+conda install -c bioconda pbbam
+
+pbindex m54180_190618_225637.subreads.bam
+
+conda activate anaCogent5.2
+ccs m54180_190618_225637.subreads.bam ccs.bam --noPolish --minPasses 1 -j 10
+isoseq3 cluster ccs.bam unpolished.bam -j 20
+isoseq3 polish unpolished.transcriptset.xml m54180_190618_225637.subreads.bam polished.bam -j 20
+cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
+gunzip polished.fasta.gz
+
+
+########################
+### SQANTI3 pipeline ###
+########################
+
+conda activate SQANTI3.env
+begin=`date +%s`
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
+python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta mm10_ncbiRefSeq.gtf mm10.fa
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+
+######################
+### GTF generation ###
+######################
+ 
+conda activate annotate_my_genomes
+
+mkdir illumina_alone
+mkdir PacBio+Illumina
+
+# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie
+stringtie -p 1 -v -a 4 -o transcripts.gtf merged.sorted.bam
+
+# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie (Guided)
+stringtie -p 1 -v -a 4 -G mm10_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.sorted.bam
+
+
+####################################
+### annotate_my_genomes pipeline ###
+####################################
+
+#### annotate_my_genomes (PacBio + Illumina)
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g m10.fa -t 30 -c gawn_config.sh -o PacBio_Mus_Musculus
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+#### annotate_my_genomes (PacBio + Illumina, guided)
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts-guided.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g mm10.fa -t 30 -c gawn_config.sh -o PacBio_Mus_Musculus
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+
+########################
+### BRAKER2 pipeline ###
+########################
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Mus_musculus
+
+# Downloading Mus musculus proteome 10090
+conda activate annotate_my_genomes
+perl ./annotate_my_genomes/additional_scripts/download_proteome_uniprot.pl 10090
+
+conda activate braker2
+
+# see and fix this issue with diamond: https://github.com/Gaius-Augustus/BRAKER/issues/430
+cd /home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/dependencies/
+
+# downloading diamond tool
+wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux64.tar.gz
+gunzip diamond-linux64.tar.gz
+tar -xvf diamond-linux64.tar
+
+### RUN 
+
+begin=`date +%s`
+
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+echo $PROTHINT_PATH
+
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --etpmode --genome=mm10.fa --species=Mus_musculus --prot_seq=10090.fasta --bam=merged.sorted.bam
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
 ```
 
 #### Homo sapiens
@@ -574,7 +691,10 @@ rm merged.bam
 cd PacBio_Homo_sapiens
 
 # Genome (download with genome-download program from annotate_my_genomes)
+git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repository, install if necessary. 
+conda activate annotate_my_genomes
 genome-download hg38
+
 
 ########################
 ### PacBio alignment ###
@@ -583,6 +703,106 @@ genome-download hg38
 samtools bam2fq m54119_170713_231222.subreads.bam > reads.fastq
 minimap2 -ax splice hg38.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
 gzip reads.fastq
+
+########################
+### IsoSeq3 pipeline ###
+########################
+
+conda activate anaCogent5.2
+ccs m54119_170713_231222.subreads.bam ccs.bam --noPolish --minPasses 1 -j 30
+isoseq3 cluster ccs.bam unpolished.bam -j 30
+isoseq3 polish unpolished.transcriptset.xml m54119_170713_231222.subreads.bam polished.bam -j 30
+cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
+gunzip polished.fasta.gz
+
+
+########################
+### SQANTI3 pipeline ###
+########################
+
+conda activate SQANTI3.env
+begin=`date +%s`
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
+python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta hg38_ncbiRefSeq.gtf hg38.fa
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+######################
+### GTF generation ###
+######################
+
+# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
+stringtie -p 1 -v -a 4 -o transcripts.gtf aln_hg38.sorted.bam
+
+# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (Guided)
+stringtie -p 1 -v -a 4 -G hg38_ncbiRefSeq.gtf -o transcripts-guided.gtf aln_hg38.sorted.bam
+
+####################################
+### annotate_my_genomes pipeline ###
+####################################
+
+### annotate_my_genomes (PacBio + Illumina)
+
+conda activate annotate_my_genomes
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o PacBio_Homo_sapiens
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+### annotate_my_genomes (PacBio + Illumina, guided)
+
+conda activate annotate_my_genomes
+
+# set gawn_config.sh with 30 threads
+
+begin=`date +%s`
+add-ncbi-annotation -a transcripts-guided.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o PacBio_Homo_sapiens
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+
+
+########################
+### BRAKER2 pipeline ###
+########################
+
+rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Homo_sapiens
+
+# Downloading Homo sapiens proteome 9606
+conda activate annotate_my_genomes
+perl ./annotate_my_genomes/additional_scripts/download_proteome_uniprot.pl 9606
+
+conda activate braker2
+
+# see and fix this issue with diamond: https://github.com/Gaius-Augustus/BRAKER/issues/430
+cd /home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/dependencies/
+
+# downloading diamond tool
+wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux64.tar.gz
+gunzip diamond-linux64.tar.gz
+tar -xvf diamond-linux64.tar
+
+### RUN 
+
+begin=`date +%s`
+
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+echo $PROTHINT_PATH
+
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --etpmode --genome=hg38.fa --species=Homo_sapiens --prot_seq=9606.fasta --bam=aln_hg38.sorted.bam
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
 ```
 
 #### Danio rerio
@@ -654,62 +874,4 @@ samtools merge merged.bam L1_rep1.bam L1_rep2.bam L2_rep1.bam L2_rep2.bam L3_rep
 samtools sort -o merged.sorted.bam merged.bam -@ 30
 samtools index merged.sorted.bam
 rm merged.bam
-```
-## Pipeline execution:
-
-We executed the pipelines on each species as follows:
-
-#### Gallus gallus
-```
-```
-
-#### Mus musculus
-```
-# Directory
-cd PacBio_Mus_musculus
-
-######################
-### GTF generation ###
-######################
-
-git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repository, install if necessary. 
-conda activate annotate_my_genomes
-
-mkdir illumina_alone
-mkdir PacBio+Illumina
-
-# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie
-stringtie -p 1 -v -a 4 -o transcripts.gtf merged.sorted.bam
-
-# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie (Guided)
-stringtie -p 1 -v -a 4 -G mm10_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.sorted.bam
-
-########################
-### SQANTI3 pipeline ###
-########################
-
-### IsoSeq3
-
-conda activate anaCogent5.2
-conda install -c bioconda pbbam
-
-pbindex m54180_190618_225637.subreads.bam
-
-conda activate anaCogent5.2
-ccs m54180_190618_225637.subreads.bam ccs.bam --noPolish --minPasses 1 -j 10
-isoseq3 cluster ccs.bam unpolished.bam -j 20
-isoseq3 polish unpolished.transcriptset.xml m54180_190618_225637.subreads.bam polished.bam -j 20
-cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
-gunzip polished.fasta.gz
-
-### SQANTI3
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta mm10_ncbiRefSeq.gtf mm10.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-echo Time taken: $elapsed
 ```
