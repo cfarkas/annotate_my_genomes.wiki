@@ -658,3 +658,53 @@ elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
 ```
 
+#### Mus musculus
+```
+# Directory
+cd PacBio_Mus_musculus
+
+######################
+### GTF generation ###
+######################
+
+git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repository, install if necessary. 
+conda activate annotate_my_genomes
+
+mkdir illumina_alone
+mkdir PacBio+Illumina
+
+# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie
+stringtie -p 1 -v -a 4 -o transcripts.gtf merged.sorted.bam
+
+# Obtaining GTF (transcripts.gtf) from merged alignments using StringTie (Guided)
+stringtie -p 1 -v -a 4 -G mm10_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.sorted.bam
+
+########################
+### SQANTI3 pipeline ###
+########################
+
+### IsoSeq3
+
+conda activate anaCogent5.2
+conda install -c bioconda pbbam
+
+pbindex m54180_190618_225637.subreads.bam
+
+conda activate anaCogent5.2
+ccs m54180_190618_225637.subreads.bam ccs.bam --noPolish --minPasses 1 -j 10
+isoseq3 cluster ccs.bam unpolished.bam -j 20
+isoseq3 polish unpolished.transcriptset.xml m54180_190618_225637.subreads.bam polished.bam -j 20
+cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
+gunzip polished.fasta.gz
+
+### SQANTI3
+
+conda activate SQANTI3.env
+begin=`date +%s`
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
+export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
+python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta mm10_ncbiRefSeq.gtf mm10.fa
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+```
