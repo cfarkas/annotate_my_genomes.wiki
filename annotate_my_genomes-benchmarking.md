@@ -467,6 +467,7 @@ echo $GENEMARK_PATH
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
 braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=PacBio_Illumina_merged.sorted.bam
 
+
 #### test2 with: Illumina_merged.sorted.bam
 
 conda activate braker2
@@ -477,6 +478,7 @@ echo $GENEMARK_PATH
 
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
 braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=Illumina_merged.sorted.bam
+
 
 #### test3 with Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
 
@@ -494,7 +496,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN
+# RUN
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
@@ -503,6 +505,7 @@ echo $GENEMARK_PATH
 
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
 braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=Illumina_merged.sorted.bam
+
 
 #### test4 with PacBio_Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
 
@@ -520,7 +523,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN
+# RUN
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
@@ -674,7 +677,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN 
+# RUN 
 
 begin=`date +%s`
 
@@ -795,7 +798,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN 
+# RUN 
 
 begin=`date +%s`
 
@@ -871,6 +874,7 @@ end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
 
+
 ######################
 ### GTF generation ###
 ######################
@@ -926,7 +930,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN 
+# RUN 
 begin=`date +%s`
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
@@ -1051,7 +1055,7 @@ wget http://github.com/bbuchfink/diamond/releases/download/v2.0.13/diamond-linux
 gunzip diamond-linux64.tar.gz
 tar -xvf diamond-linux64.tar
 
-### RUN 
+# RUN 
 begin=`date +%s`
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
