@@ -249,7 +249,7 @@ wget -O L4_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245470/L4_r
 wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_rep2.fastq.gz
 ```
 
-### Alignments, and pipeline executions:
+## Alignments, and pipeline executions:
 
 We processed sequencing datasets per species as follows:
 
