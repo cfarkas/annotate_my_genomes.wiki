@@ -249,7 +249,7 @@ wget -O L4_rep1.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245470/L4_r
 wget -O L4_rep2.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3245471/L4_rep2.fastq.gz
 ```
 
-## Alignments, and pipeline executions:
+## Alignments and pipeline executions:
 
 We processed and analyzed sequencing datasets per species as follows:
 
@@ -458,6 +458,8 @@ echo Time taken: $elapsed
 
 #### test1 with: PacBio_Illumina_merged.sorted.bam
 
+mkdir test1_braker2 && cd test1_braker2
+
 conda activate braker2
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
@@ -470,6 +472,8 @@ braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --sp
 
 #### test2 with: Illumina_merged.sorted.bam
 
+mkdir test2_braker2 && cd test2_braker2
+
 conda activate braker2
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
@@ -481,6 +485,8 @@ braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --sp
 
 
 #### test3 with Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
+
+mkdir test3_braker2 && cd test3_braker2
 
 # Downloading Gallus gallus proteome 9031
 conda activate annotate_my_genomes
@@ -508,6 +514,8 @@ braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --sp
 
 
 #### test4 with PacBio_Illumina_merged.sorted.bam and Gallus gallus uniprot proteome 9031
+
+mkdir test4_braker2 && cd test4_braker2
 
 # Downloading Gallus gallus proteome 9031
 conda activate annotate_my_genomes
@@ -1070,4 +1078,35 @@ braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --etpmode --genome=ce11.
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
+```
+
+## Gffcompare executions:
+
+We benchmarked annotated GTF assemblies from each pipeline using Gffcompare, as follows:
+
+#### Gallus gallus
+```
+cd PacBio_galGal6
+
+### SQANTI3 gtf
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
+
+### Test1 BRAKER2
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test1_braker2 ./test1_braker2/BRAKER/braker.gtf
+
+### Test2 BRAKER2
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test2_braker2 ./test2_braker2/BRAKER/braker.gtf
+
+### Test3 BRAKER2
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test3_braker2 ./test3_braker2/BRAKER/braker.gtf
+
+### Test4 BRAKER2
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test4_braker2 ./test4_braker2/BRAKER/braker.gtf
+
+### annotate_my_genomes 
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output-add-ncbi-annotation/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+- 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+- Same commands for (illumina + PacBio) and (illumina + PacBio, guided)
+
 ```
