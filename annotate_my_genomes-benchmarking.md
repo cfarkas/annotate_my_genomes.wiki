@@ -537,6 +537,7 @@ git clone https://github.com/cfarkas/annotate_my_genomes.git   # clone repositor
 conda activate annotate_my_genomes
 genome-download mm10
 
+
 ###########################
 ### Illumina alignments ###
 ###########################
@@ -556,6 +557,7 @@ hisat2-build mm10.fa -p 30 mm10.fa
 hisat2 -x mm10 -p 30 -1 SRR10266992_1.fq.gz -2 SRR10266992_2.fq.gz | samtools view -bS - > SRR10266992.bam
 hisat2 -x mm10 -p 30 -1 SRR10266993_1.fq.gz -2 SRR10266993_2.fq.gz | samtools view -bS - > SRR10266993.bam
 hisat2 -x mm10 -p 30 -1 SRR10266994_1.fq.gz -2 SRR10266994_2.fq.gz | samtools view -bS - > SRR10266994.bam
+
 
 ########################
 ### PacBio alignment ###
@@ -704,6 +706,7 @@ samtools bam2fq m54119_170713_231222.subreads.bam > reads.fastq
 minimap2 -ax splice hg38.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
 gzip reads.fastq
 
+
 ########################
 ### IsoSeq3 pipeline ###
 ########################
@@ -729,6 +732,7 @@ end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
 
+
 ######################
 ### GTF generation ###
 ######################
@@ -738,6 +742,7 @@ stringtie -p 1 -v -a 4 -o transcripts.gtf aln_hg38.sorted.bam
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (Guided)
 stringtie -p 1 -v -a 4 -G hg38_ncbiRefSeq.gtf -o transcripts-guided.gtf aln_hg38.sorted.bam
+
 
 ####################################
 ### annotate_my_genomes pipeline ###
@@ -825,8 +830,8 @@ fastp -w 16 -i SRR5865383_1.fastq -I SRR5865383_2.fastq -o SRR5865383_1.fq.gz -O
 fastp -w 16 -i SRR5865384_1.fastq -I SRR5865384_2.fastq -o SRR5865384_1.fq.gz -O SRR5865384_2.fq.gz
 
 # align short illumina reads agains danRer11, using 30 threads
-hisat2 -x danRer11 -p 50 -1 SRR5865383_1.fq.gz -2 SRR5865383_2.fq.gz | samtools view -bS - > SRR5865383.bam
-hisat2 -x danRer11 -p 50 -1 SRR5865384_1.fq.gz -2 SRR5865384_2.fq.gz | samtools view -bS - > SRR5865384.bam
+hisat2 -x danRer11 -p 30 -1 SRR5865383_1.fq.gz -2 SRR5865383_2.fq.gz | samtools view -bS - > SRR5865383.bam
+hisat2 -x danRer11 -p 30 -1 SRR5865384_1.fq.gz -2 SRR5865384_2.fq.gz | samtools view -bS - > SRR5865384.bam
 
 ########################
 ### PacBio alignment ###
