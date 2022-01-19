@@ -1127,9 +1127,9 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_ill
 
 * 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
 
-### AUGUSTUS
+### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# download UCSC AUGUSTUS predictions and convert to GTF
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/galGal6/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
@@ -1159,9 +1159,9 @@ gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+il
 
 * 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
 
-### AUGUSTUS
+### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# download UCSC AUGUSTUS predictions and convert to GTF
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/mm10/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
@@ -1169,4 +1169,100 @@ chmod 755 genePredToGtf
 cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
 
 gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o AUGUSTUS_compare AUGUSTUS.gtf
+```
+
+#### Homo sapiens
+```
+cd PacBio_Homo_sapiens
+
+### SQANTI3 gtf
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
+
+### BRAKER2
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o braker_compare ./braker/braker.gtf
+
+### annotate_my_genomes (illumina + PacBio)
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### annotate_my_genomes (illumina + PacBio, guided)
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### Ab initio AUGUSTUS predictions from UCSC (as GTF)
+
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+wget http://hgdownload.cse.ucsc.edu/goldenpath/hg38/database/augustusGene.txt.gz
+gunzip augustusGene.txt.gz
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
+chmod 755 genePredToGtf
+cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
+
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o AUGUSTUS_compare AUGUSTUS.gtf
+```
+
+#### Danio rerio
+```
+cd PacBio_Danio_rerio
+
+### SQANTI3 gtf
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
+
+### BRAKER2
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o braker_compare ./braker/braker.gtf
+
+### annotate_my_genomes (illumina + PacBio)
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### annotate_my_genomes (illumina + PacBio, guided)
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### Ab initio AUGUSTUS predictions from UCSC (as GTF)
+
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+wget http://hgdownload.cse.ucsc.edu/goldenpath/danRer11/database/augustusGene.txt.gz
+gunzip augustusGene.txt.gz
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
+chmod 755 genePredToGtf
+cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
+
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o AUGUSTUS_compare AUGUSTUS.gtf
+```
+
+#### Caenorhabditis elegans
+```
+cd PacBio_C_elegans
+
+### SQANTI3 gtf
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
+
+### BRAKER2
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o braker_compare ./braker/braker.gtf
+
+### annotate_my_genomes (illumina + PacBio)
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### annotate_my_genomes (illumina + PacBio, guided)
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### Ab initio AUGUSTUS predictions from UCSC (as GTF)
+
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+wget http://hgdownload.cse.ucsc.edu/goldenpath/ce11/database/augustusGene.txt.gz
+gunzip augustusGene.txt.gz
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
+chmod 755 genePredToGtf
+cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
+
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o AUGUSTUS_compare AUGUSTUS.gtf
 ```
