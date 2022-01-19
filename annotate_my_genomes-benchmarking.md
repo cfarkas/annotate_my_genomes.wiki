@@ -1129,7 +1129,7 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_ill
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=galGal6&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/galGal6/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
@@ -1161,7 +1161,7 @@ gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+il
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=mm10&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/mm10/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
@@ -1225,7 +1225,7 @@ gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_P
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=danRer11&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/danRer11/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
@@ -1257,7 +1257,7 @@ gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+il
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
-# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&g=augustusGene
+# info : https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=ce11&g=augustusGene
 wget http://hgdownload.cse.ucsc.edu/goldenpath/ce11/database/augustusGene.txt.gz
 gunzip augustusGene.txt.gz
 wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
