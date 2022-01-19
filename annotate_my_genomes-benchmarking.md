@@ -421,10 +421,10 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o ./PacBio+Illumina/transcripts-guided.gtf -G 
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-1
+mkdir output1
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-1
+add-ncbi-annotation -a transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output1
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -433,10 +433,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-2
+mkdir output2
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts-guided.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-2
+add-ncbi-annotation -a transcripts-guided.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output2
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -445,10 +445,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-3
+mkdir output3
 
 begin=`date +%s`
-add-ncbi-annotation -a illumina_transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output-3
+add-ncbi-annotation -a illumina_transcripts.gtf -n galGal6_ncbiRefSeq.gtf -r galGal6.gtf -g galGal6.fa -c gawn_config.sh -t 30 -o output3
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -650,10 +650,10 @@ stringtie -p 1 -v -a 4 -G mm10_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.s
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-1
+mkdir output1
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g m10.fa -t 30 -c gawn_config.sh -o output-1
+add-ncbi-annotation -a transcripts.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g m10.fa -t 30 -c gawn_config.sh -o output1
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -662,10 +662,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-2
+mkdir output2
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts-guided.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g mm10.fa -t 30 -c gawn_config.sh -o output-2
+add-ncbi-annotation -a transcripts-guided.gtf -n mm10_ncbiRefSeq.gtf -r mm10.gtf -g mm10.fa -t 30 -c gawn_config.sh -o output2
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -772,10 +772,10 @@ stringtie -p 1 -v -a 4 -G hg38_ncbiRefSeq.gtf -o transcripts-guided.gtf aln_hg38
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-1
+mkdir output1
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o output-1
+add-ncbi-annotation -a transcripts.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o output1
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -784,10 +784,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-2
+mkdir output2
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts-guided.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o output-2
+add-ncbi-annotation -a transcripts-guided.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg38.fa -t 30 -c gawn_config.sh -o output2
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -905,10 +905,10 @@ stringtie -p 1 -v -a 4 -G danRer11_ncbiRefSeq.gtf -o transcripts-guided.gtf merg
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-1
+mkdir output1
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts.gtf -n danRer11_ncbiRefSeq.gtf -r danRer11.gtf -g danRer11.fa -t 30 -c gawn_config.sh -o output-1
+add-ncbi-annotation -a transcripts.gtf -n danRer11_ncbiRefSeq.gtf -r danRer11.gtf -g danRer11.fa -t 30 -c gawn_config.sh -o output1
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -918,10 +918,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads
-mkdir output-2
+mkdir output2
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts-guided.gtf -n danRer11_ncbiRefSeq.gtf -r danRer11.gtf -g danRer11.fa -t 30 -c gawn_config.sh -o output-2
+add-ncbi-annotation -a transcripts-guided.gtf -n danRer11_ncbiRefSeq.gtf -r danRer11.gtf -g danRer11.fa -t 30 -c gawn_config.sh -o output2
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -1032,10 +1032,10 @@ stringtie -p 1 -v -a 4 -G ce11_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.s
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads 
-mkdir output-1
+mkdir output1
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts.gtf -n ce11_ncbiRefSeq.gtf -r ce11.gtf -g ce11.fa -t 30 -c gawn_config.sh -o output-1
+add-ncbi-annotation -a transcripts.gtf -n ce11_ncbiRefSeq.gtf -r ce11.gtf -g ce11.fa -t 30 -c gawn_config.sh -o output1
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -1045,10 +1045,10 @@ echo Time taken: $elapsed
 
 conda activate annotate_my_genomes
 # set gawn_config.sh with 30 threads 
-mkdir output-2
+mkdir output2
 
 begin=`date +%s`
-add-ncbi-annotation -a transcripts-guided.gtf -n ce11_ncbiRefSeq.gtf -r ce11.gtf -g ce11.fa -t 30 -c gawn_config.sh -o output-2
+add-ncbi-annotation -a transcripts-guided.gtf -n ce11_ncbiRefSeq.gtf -r ce11.gtf -g ce11.fa -t 30 -c gawn_config.sh -o output2
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -1112,10 +1112,39 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test3_braker2 ./test3_b
 ### Test4 BRAKER2
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test4_braker2 ./test4_braker2/BRAKER/braker.gtf
 
-### annotate_my_genomes 
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output-add-ncbi-annotation/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+### annotate_my_genomes (illumina + PacBio)
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
 
-- 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
-- Same commands for (illumina + PacBio) and (illumina + PacBio, guided)
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
 
+### annotate_my_genomes (illumina + PacBio, guided)
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### annotate_my_genomes (illumina alone)
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output3/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+```
+
+#### Mus musculus
+```
+cd PacBio_Mus_musculus
+
+### SQANTI3 gtf
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
+
+### BRAKER2
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o braker_compare ./braker/braker.gtf
+
+### annotate_my_genomes (illumina + PacBio)
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### annotate_my_genomes (illumina + PacBio, guided)
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
+
+* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
 ```
