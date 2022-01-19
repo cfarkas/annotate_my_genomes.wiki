@@ -1101,16 +1101,16 @@ cd PacBio_galGal6
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
 
 ### Test1 BRAKER2
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test1_braker2 ./test1_braker2/BRAKER/braker.gtf
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test1_braker2 ./test1_braker2/braker/braker.gtf
 
 ### Test2 BRAKER2
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test2_braker2 ./test2_braker2/BRAKER/braker.gtf
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test2_braker2 ./test2_braker2/braker/braker.gtf
 
 ### Test3 BRAKER2
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test3_braker2 ./test3_braker2/BRAKER/braker.gtf
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test3_braker2 ./test3_braker2/braker/braker.gtf
 
 ### Test4 BRAKER2
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test4_braker2 ./test4_braker2/BRAKER/braker.gtf
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test4_braker2 ./test4_braker2/braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
@@ -1126,6 +1126,17 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_Pac
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output3/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
 
 * 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### AUGUSTUS
+
+# download UCSC AUGUSTUS predictions and convert to GTF
+wget http://hgdownload.cse.ucsc.edu/goldenpath/galGal6/database/augustusGene.txt.gz
+gunzip augustusGene.txt.gz
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
+chmod 755 genePredToGtf
+cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
+
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o AUGUSTUS_compare AUGUSTUS.gtf
 ```
 
 #### Mus musculus
@@ -1147,4 +1158,15 @@ gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+il
 gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
 
 * 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+
+### AUGUSTUS
+
+# download UCSC AUGUSTUS predictions and convert to GTF
+wget http://hgdownload.cse.ucsc.edu/goldenpath/mm10/database/augustusGene.txt.gz
+gunzip augustusGene.txt.gz
+wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/genePredToGtf 
+chmod 755 genePredToGtf
+cut -f 2- augustusGene.txt | ./genePredToGtf file stdin -source=AUGUSTUS AUGUSTUS.gtf
+
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o AUGUSTUS_compare AUGUSTUS.gtf
 ```
