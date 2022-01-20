@@ -131,6 +131,7 @@ git clone https://github.com/Magdoll/cDNA_Cupcake.git
 # Requirements:
 # pip install Cython
 # conda install -c bioconda bcbio-gff
+# conda install -c bioconda cdna_cupcake
 
 cd /home/wslab/SQANTI3-4.2/cDNA_Cupcake/
 python setup.py build
