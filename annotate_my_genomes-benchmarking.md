@@ -549,8 +549,10 @@ tar -xvf diamond-linux64.tar
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
+echo $PROTHINT_PATH
 
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
 braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=Illumina_merged.sorted.bam
@@ -578,8 +580,10 @@ tar -xvf diamond-linux64.tar
 
 export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
+echo $PROTHINT_PATH
 
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Gallus_gallus
 braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --genome=galGal6.fa --species=Gallus_gallus --bam=PacBio_Illumina_merged.sorted.bam
@@ -1373,6 +1377,14 @@ python /home/wslab/braker2_install/BRAKER/scripts/gmst2globalCoords.py -t PacBio
 ### TSEBRA GTF file
 conda activate braker2
 python /home/wslab/TSEBRA/bin/tsebra.py -g ./braker1/augustus.hints.gtf,./braker2/augustus.hints.gtf -e ./braker1/hintsfile.gff,./braker2/hintsfile.gff -l gmst.global.gtf -c /home/wslab/TSEBRA/config/long_reads.cfg -o tsebra.gtf
+
+
+# gffcompare tsebra
+
+cd PacBio_galGal6/
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o tsebra_compare tsebra.gtf
+mkdir gffcompare_tsebra
+mv tsebra_compare* ./gffcompare_tsebra
 ```
 
 #### Mus musculus
@@ -1410,6 +1422,7 @@ export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
 echo $PROTHINT_PATH
+
 braker.pl --genome=mm10.fa --softmasking --cores=30 --epmode --prot_seq=10090.fasta  --workingdir=./braker2/ 2> ./braker2.log
 end=`date +%s`
 elapsed=`expr $end - $begin`
@@ -1440,4 +1453,236 @@ python /home/wslab/braker2_install/BRAKER/scripts/gmst2globalCoords.py -t PacBio
 ### TSEBRA GTF file
 conda activate braker2
 python /home/wslab/TSEBRA/bin/tsebra.py -g ./braker1/augustus.hints.gtf,./braker2/augustus.hints.gtf -e ./braker1/hintsfile.gff,./braker2/hintsfile.gff -l gmst.global.gtf -c /home/wslab/TSEBRA/config/long_reads.cfg -o tsebra.gtf
+
+
+# gffcompare tsebra
+
+cd PacBio_Mus_musculus/
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o tsebra_compare tsebra.gtf
+mkdir gffcompare_tsebra
+mv tsebra_compare* ./gffcompare_tsebra
+```
+
+#### Homo sapiens
+```
+cd PacBio_Homo_sapiens
+
+# BRAKER1 run (with long reads)
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/mambaforge/envs/braker2/config//species/Homo_sapiens
+braker.pl --genome=hg38.fa --softmasking --cores 30 --bam=aln_hg38.sorted.bam --workingdir=./braker1/ 2> ./braker1.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+#
+
+# BRAKER2 run
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+echo $PROTHINT_PATH
+
+braker.pl --genome=hg38.fa --softmasking --cores=30 --epmode --prot_seq=9606.fasta  --workingdir=./braker2/ 2> ./braker2.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+#
+
+### Long read transcriptome processing
+
+conda activate braker2
+
+# 1. mapping IsoSeq3 reads
+minimap2 -ax splice hg38.fa polished.fasta > PacBio.sam -t 30
+samtools view -S -b PacBio.sam > PacBio.bam
+samtools sort PacBio.bam > PacBio.sorted.bam --threads 30 && samtools index PacBio.sorted.bam -@ 30
+
+# 2. GTF generation with stringtie
+stringtie -p 1 -j 1 -c 0.001 -s 1 -v -a 1 -o PacBio.gtf PacBio.sorted.bam
+
+# 3. Obtaining assembled transcripts with gffread
+gffread -w assembled-transcripts.fasta -g hg38.fa PacBio.gtf
+
+# 4. Getting open read frames (ORF) from the transcript sequences with GeneMarkS GMST
+perl /home/wslab/BRAKER/GMST/gmst.pl --strand direct assembled-transcripts.fasta --output gmst.out --format GFF
+
+# 5. Use the GeneMarkS-T coordinates and the long-read transcripts to create a gene set in GTF format.
+python /home/wslab/braker2_install/BRAKER/scripts/gmst2globalCoords.py -t PacBio.gtf -p gmst.out -o gmst.global.gtf -g hg38.fa
+
+
+### TSEBRA GTF file
+conda activate braker2
+python /home/wslab/TSEBRA/bin/tsebra.py -g ./braker1/augustus.hints.gtf,./braker2/augustus.hints.gtf -e ./braker1/hintsfile.gff,./braker2/hintsfile.gff -l gmst.global.gtf -c /home/wslab/TSEBRA/config/long_reads.cfg -o tsebra.gtf
+
+
+# gffcompare tsebra
+
+cd PacBio_Homo_sapiens/
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o tsebra_compare tsebra.gtf
+mkdir gffcompare_tsebra
+mv tsebra_compare* ./gffcompare_tsebra
+```
+
+#### Danio rerio
+```
+cd PacBio_Danio_rerio
+
+# short read alignments
+samtools merge illumina-merged.bam SRR5865383.bam SRR5865384.bam -@ 40 -f
+samtools sort -o illumina-merged.sorted.bam illumina-merged.bam -@ 40
+samtools index illumina-merged.sorted.bam
+rm merged.bam
+
+
+# BRAKER1 run
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/mambaforge/envs/braker2/config//species/Danio_rerio
+braker.pl --genome=danRer11.fa --softmasking --cores 30 --bam=illumina-merged.sorted.bam --workingdir=./braker1/ 2> ./braker1.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+# 
+
+# BRAKER2 run
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+echo $PROTHINT_PATH
+
+braker.pl --genome=danRer11.fa --softmasking --cores=30 --epmode --prot_seq=7955.fasta  --workingdir=./braker2/ 2> ./braker2.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+#
+
+### Long read transcriptome processing
+
+conda activate braker2
+
+# 1. mapping IsoSeq3 reads
+minimap2 -ax splice danRer11.fa SRR5865381.fastq.gz -t 30 | samtools view -bS - > SRR5865381.bam
+minimap2 -ax splice danRer11.fa SRR5865382.fastq.gz -t 30 | samtools view -bS - > SRR5865382.bam
+
+samtools merge PacBio.merged.bam SRR5865381.bam SRR5865382.bam -@ 30 -f
+samtools sort -o PacBio.merged.sorted.bam PacBio.merged.bam -@ 30
+samtools index PacBio.merged.sorted.bam
+rm PacBio.merged.bam
+
+# 2. GTF generation with stringtie
+stringtie -p 1 -j 1 -c 1 -v -a 1 -o PacBio.gtf PacBio.merged.sorted.bam
+
+# 3. Obtaining assembled transcripts with gffread
+gffread -w assembled-transcripts.fasta -g danRer11.fa PacBio.gtf
+
+# 4. Getting open read frames (ORF) from the transcript sequences with GeneMarkS GMST
+perl /home/wslab/BRAKER/GMST/gmst.pl --strand direct assembled-transcripts.fasta --output gmst.out --format GFF
+
+# 5. Use the GeneMarkS-T coordinates and the long-read transcripts to create a gene set in GTF format.
+python /home/wslab/braker2_install/BRAKER/scripts/gmst2globalCoords.py -t PacBio.gtf -p gmst.out -o gmst.global.gtf -g danRer11.fa
+
+
+### TSEBRA GTF file
+conda activate braker2
+python /home/wslab/TSEBRA/bin/tsebra.py -g ./braker1/augustus.hints.gtf,./braker2/augustus.hints.gtf -e ./braker1/hintsfile.gff,./braker2/hintsfile.gff -l gmst.global.gtf -c /home/wslab/TSEBRA/config/long_reads.cfg -o tsebra.gtf
+
+
+# gffcompare tsebra
+
+cd PacBio_Danio_rerio/
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o tsebra_compare tsebra.gtf
+mkdir gffcompare_tsebra
+mv tsebra_compare* ./gffcompare_tsebra
+```
+
+#### C. elegans
+```
+cd PacBio_C_elegans
+
+# BRAKER1 run (with long reads)
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+
+rm -r -f /home/wslab/mambaforge/envs/braker2/config//species/Caenorhabditis_elegans
+braker.pl --genome=ce11.fa --softmasking --cores 30 --bam=merged.sorted.bam --workingdir=./braker1/ 2> ./braker1.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+# 
+
+# BRAKER2 run
+
+conda activate braker2
+begin=`date +%s`
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
+export PROTHINT_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/ProtHint/bin/
+echo $AUGUSTUS_CONFIG_PATH
+echo $GENEMARK_PATH
+echo $PROTHINT_PATH
+
+braker.pl --genome=ce11.fa --softmasking --cores=30 --epmode --prot_seq=6239.fasta  --workingdir=./braker2/ 2> ./braker2.log
+end=`date +%s`
+elapsed=`expr $end - $begin`
+echo Time taken: $elapsed
+#
+
+### Long read transcriptome processing
+
+conda activate braker2
+
+# 1. mapping IsoSeq3 reads: merged.sorted.bam, already mapped.
+
+# 2. GTF generation with stringtie
+stringtie -p 1 -j 1 -c 0.001 -s 1 -v -a 1 -o PacBio.merged.gtf merged.sorted.bam
+
+# 3. Obtaining assembled transcripts with gffread
+gffread -w assembled-transcripts.fasta -g ce11.fa PacBio.merged.gtf
+
+# 4. Getting open read frames (ORF) from the transcript sequences with GeneMarkS GMST
+perl /home/wslab/BRAKER/GMST/gmst.pl --strand direct assembled-transcripts.fasta --output gmst.out --format GFF
+
+# 5. Use the GeneMarkS-T coordinates and the long-read transcripts to create a gene set in GTF format.
+python /home/wslab/braker2_install/BRAKER/scripts/gmst2globalCoords.py -t PacBio.merged.gtf -p gmst.out -o gmst.global.gtf -g ce11.fa
+
+
+### TSEBRA GTF file
+conda activate braker2
+python /home/wslab/TSEBRA/bin/tsebra.py -g ./braker1/augustus.hints.gtf,./braker2/augustus.hints.gtf -e ./braker1/hintsfile.gff,./braker2/hintsfile.gff -l gmst.global.gtf -c /home/wslab/TSEBRA/config/long_reads.cfg -o tsebra.gtf
+
+
+# gffcompare tsebra
+
+cd PacBio_C_elegans/
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o tsebra_compare tsebra.gtf
+mkdir gffcompare_tsebra
+mv tsebra_compare* ./gffcompare_tsebra
 ```
