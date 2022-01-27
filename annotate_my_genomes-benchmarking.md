@@ -2,6 +2,7 @@
 
   We benchmarked annotate_my_genomes performance against:
 - BRAKER2 (https://github.com/Gaius-Augustus/BRAKER)
+- TSEBRA (https://github.com/Gaius-Augustus/TSEBRA)
 - SQANTI3 (https://github.com/ConesaLab/SQANTI3)
 - Augustus (https://github.com/Gaius-Augustus/Augustus)
 
