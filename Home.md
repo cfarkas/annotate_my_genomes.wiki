@@ -402,13 +402,14 @@ Please see: https://github.com/cfarkas/annotate_my_genomes#post-processing-add-n
 ### (4) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
 
 A gene list in tabular format can also be used to extract: 
-- Transcripts sequences associated to each gene. 
+- Transcripts sequences belonging to each gene. 
 - Align transcript sequences in order to obtain consensus sequences
 
-As example for the chicken genome, we will copy final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) into get_transcripts subdirectory (inside annotate_my_genomes) and will execute the following commands to obtain all conserved transcript sequences from chicken genome.
+As example for the chicken genome, we will use final_annotated.gtf file and an user-provided gene list in tabular format (such as gene_list.tab) into a given subdirectory and will execute the following commands to obtain all conserved transcript sequences from a chicken transcriptome.
 
 ```
-cd /path/to/annotate_my_genomes/get_transcripts/
+mkdir conserved_chicken_transcripts && cd conserved_chicken_transcripts
+cp /path/to/annotate_my_genomes/bash_scripts/get-transcripts.sh ./
 cp /path/to/final_annotated.gtf ./
 
 # Get gene list in tabular format (gene_id.tab) from final_annotated.gtf. In this example we will obtain all genes in the transcriptome:
@@ -417,11 +418,11 @@ sed -i 's/gene_id//g' gene_id.tab && sed -i 's/"//g' gene_id.tab && sed -i 's/;/
 awk '{print $1}' gene_id.tab > gene_id.1.tab
 awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab && rm gene_id.1.tab
 
-# Downloading masked Gallus gallus v6 genome
+# Download Gallus gallus v6 genome
 genome-download galGal6
 
 # Generate "commands" file using provided list of genes 
-awk '{print "./get-transcripts -f final_annotated.gtf -g galGal6.fa " $0}' gene_id.tab > commands
+awk '{print "./get-transcripts.sh -f final_annotated.gtf -g galGal6.fa " $0}' gene_id.tab > commands
 
 # Execute "commands" file
 bash commands
