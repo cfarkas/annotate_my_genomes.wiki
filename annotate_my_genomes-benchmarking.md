@@ -244,6 +244,7 @@ wget -O m54180_190618_225637.subreads.bam https://sra-pub-src-2.s3.amazonaws.com
 prefetch --max-size 800G -O ./ SRR10266994    # GSM4118734: C57/BL6J oocyte cells rep2; Mus musculus; RNA-Seq
 prefetch --max-size 800G -O ./ SRR10266993    # GSM4118733: C57/BL6J oocyte cells rep1; Mus musculus; RNA-Seq
 prefetch --max-size 800G -O ./ SRR10266992    # GSM4118733: C57/BL6J oocyte cells rep1; Mus musculus; RNA-Seq
+
 fastq-dump --split-files SRR10266992.sra
 fastq-dump --split-files SRR10266993.sra
 fastq-dump --split-files SRR10266994.sra
@@ -254,8 +255,20 @@ fastq-dump --split-files SRR10266994.sra
 mkdir PacBio_Homo_sapiens && cd PacBio_Homo_sapiens
 
 # PacBio data (IsoSeq)
-wget -O m54119_170713_231222.subreads.bam https://zenodo.org/record/1581809/files/m54119_170713_231222.subreads.bam?download=1
-wget -O m54119_170713_231222.subreads.bam.pbi https://zenodo.org/record/1581809/files/m54119_170713_231222.subreads.bam.pbi?download=1
+prefetch --max-size 800G -O ./ SRR12933206    # HAP1 Iso-Seq; Homo sapiens; RNA-Seq
+fastq-dump SRR12933206.sra
+
+### Illumina (paired-end)
+prefetch --max-size 800G -O ./ SRR14338441    # HAP1_wildtype_1; Homo sapiens; RNA-Seq
+prefetch --max-size 800G -O ./ SRR14338442    # HAP1_wildtype_2; Homo sapiens; RNA-Seq	
+prefetch --max-size 800G -O ./ SRR14338443    # HAP1_wildtype_3; Homo sapiens; RNA-Seq
+prefetch --max-size 800G -O ./ SRR14338444    # HAP1_wildtype_4; Homo sapiens; RNA-Seq
+
+fastq-dump --split-files SRR14338441.sra
+fastq-dump --split-files SRR14338442.sra
+fastq-dump --split-files SRR14338443.sra
+fastq-dump --split-files SRR14338444.sra
+#
 ```
 
 #### Danio rerio
@@ -266,6 +279,7 @@ mkdir PacBio_Danio_rerio && cd PacBio_Danio_rerio
 ### PacBio data (fastq files)
 prefetch --max-size 800G -O ./ SRR5865381      # GSM2717135: long-reads preZGA; Danio rerio; RNA-Seq
 prefetch --max-size 800G -O ./ SRR5865382      # GSM2717136: long-reads postZGA; Danio rerio; RNA-Seq
+
 fastq-dump SRR5865381.sra
 fastq-dump SRR5865382.sra
 cat SRR5865381.fastq.gz SRR5865382.fastq.gz > long_reads.fastq.gz
@@ -274,6 +288,7 @@ gunzip long_reads.fastq.gz
 ### illumina data (paired-end)
 prefetch --max-size 800G -O ./ SRR5865383      # GSM2717137: short-reads preZGA; Danio rerio; RNA-Seq
 prefetch --max-size 800G -O ./ SRR5865384      # GSM2717138: short-reads postZGA; Danio rerio; RNA-Seq
+
 fastq-dump --split-files SRR5865383.sra
 fastq-dump --split-files SRR5865384.sra
 ```
@@ -764,25 +779,54 @@ conda activate annotate_my_genomes
 genome-download hg38
 
 
+###########################
+### Illumina alignments ###
+###########################
+
+# fastp install
+conda install -c bioconda fastp
+
+# Trimming of illumina fastq datasets
+fastp -w 16 -i SRR14338441_1.fastq -I SRR14338441_2.fastq -o SRR14338441_1.fq.gz -O SRR14338441_2.fq.gz
+fastp -w 16 -i SRR14338442_1.fastq -I SRR14338442_2.fastq -o SRR14338442_1.fq.gz -O SRR14338442_2.fq.gz
+fastp -w 16 -i SRR14338443_1.fastq -I SRR14338443_2.fastq -o SRR14338443_1.fq.gz -O SRR14338443_2.fq.gz
+fastp -w 16 -i SRR14338444_1.fastq -I SRR14338444_2.fastq -o SRR14338444_1.fq.gz -O SRR14338444_2.fq.gz
+
+# build hisat2 index with 30 threads
+hisat2-build mm10.fa -p 30 mm10.fa
+
+# align short illumina reads agains mm10, using 30 threads
+hisat2 -x hg38 -p 30 -1 SRR14338441_1.fastq.gz -2 SRR14338441_2.fastq.gz | samtools view -bS - > SRR14338441.bam
+hisat2 -x hg38 -p 30 -1 SRR14338442_1.fastq.gz -2 SRR14338442_2.fastq.gz | samtools view -bS - > SRR14338442.bam
+hisat2 -x hg38 -p 30 -1 SRR14338443_1.fastq.gz -2 SRR14338443_2.fastq.gz | samtools view -bS - > SRR14338443.bam
+hisat2 -x hg38 -p 30 -1 SRR14338444_1.fastq.gz -2 SRR14338444_2.fastq.gz | samtools view -bS - > SRR14338444.bam
+
+
 ########################
 ### PacBio alignment ###
 ########################
 
-samtools bam2fq m54119_170713_231222.subreads.bam > reads.fastq
-minimap2 -ax splice hg38.fa reads.fastq -t 30 | samtools view -bS - > PacBio.bam
-gzip reads.fastq
+minimap2 -ax splice hg38.fa SRR12933206.fastq -t 30 | samtools view -bS - > SRR12933206.bam
 
 
-########################
-### IsoSeq3 pipeline ###
-########################
+#################################
+### Merge illumina alignments ###
+#################################
 
-conda activate anaCogent5.2
-ccs m54119_170713_231222.subreads.bam ccs.bam --noPolish --minPasses 1 -j 30
-isoseq3 cluster ccs.bam unpolished.bam -j 30
-isoseq3 polish unpolished.transcriptset.xml m54119_170713_231222.subreads.bam polished.bam -j 30
-cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
-gunzip polished.fasta.gz
+samtools merge illumina-merged.bam SRR14338441.bam SRR14338442.bam SRR14338443.bam SRR14338444.bam -@ 40 -f
+samtools sort -o illumina-merged.sorted.bam illumina-merged.bam -@ 40
+samtools index illumina-merged.sorted.bam
+rm illumina-merged.bam
+
+
+############################################
+### Merge PacBio and illumina alignments ###
+############################################
+
+samtools merge merged.bam SRR12933206.bam illumina-merged.sorted.bam -@ 50 -f
+samtools sort -o merged.sorted.bam merged.bam -@ 50
+samtools index merged.sorted.bam
+rm merged.bam
 
 
 ########################
@@ -793,7 +837,7 @@ conda activate SQANTI3.env
 begin=`date +%s`
 export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
 export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta hg38_ncbiRefSeq.gtf hg38.fa
+python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta SRR12933206.fastq hg38_ncbiRefSeq.gtf hg38.fa
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -804,10 +848,10 @@ echo Time taken: $elapsed
 ######################
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
-stringtie -p 1 -v -a 4 -o transcripts.gtf aln_hg38.sorted.bam
+stringtie -p 1 -v -a 4 -o transcripts.gtf merged.sorted.bam
 
 # Obtaining GTF (transcripts.gtf) from the above alignment using StringTie (Guided)
-stringtie -p 1 -v -a 4 -G hg38_ncbiRefSeq.gtf -o transcripts-guided.gtf aln_hg38.sorted.bam
+stringtie -p 1 -v -a 4 -G hg38_ncbiRefSeq.gtf -o transcripts-guided.gtf merged.sorted.bam
 
 
 ####################################
@@ -825,6 +869,7 @@ add-ncbi-annotation -a transcripts.gtf -n hg38_ncbiRefSeq.gtf -r hg38.gtf -g hg3
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
+
 
 ### annotate_my_genomes (PacBio + Illumina, guided)
 
@@ -869,7 +914,7 @@ echo $GENEMARK_PATH
 echo $PROTHINT_PATH
 
 rm -r -f /home/wslab/braker2_install/BRAKER/config/species/Homo_sapiens
-braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --etpmode --genome=hg38.fa --species=Homo_sapiens --prot_seq=9606.fasta --bam=aln_hg38.sorted.bam
+braker.pl --verbosity=4 --AUGUSTUS_ab_initio --cores 30 --etpmode --genome=hg38.fa --species=Homo_sapiens --prot_seq=9606.fasta --bam=merged.sorted.bam
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -902,12 +947,22 @@ hisat2 -x danRer11 -p 30 -1 SRR5865383_1.fq.gz -2 SRR5865383_2.fq.gz | samtools 
 hisat2 -x danRer11 -p 30 -1 SRR5865384_1.fq.gz -2 SRR5865384_2.fq.gz | samtools view -bS - > SRR5865384.bam
 
 
-########################
-### PacBio alignment ###
-########################
+#########################
+### PacBio alignments ###
+#########################
 
 minimap2 -ax splice danRer11.fa SRR5865381.fastq.gz -t 30 | samtools view -bS - > SRR5865381.bam
 minimap2 -ax splice danRer11.fa SRR5865382.fastq.gz -t 30 | samtools view -bS - > SRR5865382.bam
+
+
+#################################
+### Merge illumina alignments ###
+#################################
+
+samtools merge illumina-merged.bam SRR5865383.bam SRR5865384.bam -@ 30 -f
+samtools sort -o illumina-merged.sorted.bam illumina-merged.bam -@ 30
+samtools index illumina-merged.sorted.bam
+rm merged.bam
 
 
 ############################################
@@ -1468,7 +1523,7 @@ mv tsebra_compare* ./gffcompare_tsebra
 ```
 cd PacBio_Homo_sapiens
 
-# BRAKER1 run (with long reads)
+# BRAKER1 run
 
 conda activate braker2
 begin=`date +%s`
@@ -1478,7 +1533,7 @@ echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
 
 rm -r -f /home/wslab/mambaforge/envs/braker2/config//species/Homo_sapiens
-braker.pl --genome=hg38.fa --softmasking --cores 30 --bam=aln_hg38.sorted.bam --workingdir=./braker1/ 2> ./braker1.log
+braker.pl --genome=hg38.fa --softmasking --cores 30 --bam=illumina-merged.sorted.bam --workingdir=./braker1/ 2> ./braker1.log
 end=`date +%s`
 elapsed=`expr $end - $begin`
 echo Time taken: $elapsed
@@ -1505,13 +1560,12 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping IsoSeq3 reads
-minimap2 -ax splice hg38.fa polished.fasta > PacBio.sam -t 30
-samtools view -S -b PacBio.sam > PacBio.bam
-samtools sort PacBio.bam > PacBio.sorted.bam --threads 30 && samtools index PacBio.sorted.bam -@ 30
+# 1. mapping IsoSeq3 reads: 
+samtools sort -o SRR12933206.sorted.bam SRR12933206.bam -@ 30
+samtools index SRR12933206.sorted.bam
 
 # 2. GTF generation with stringtie
-stringtie -p 1 -j 1 -c 0.001 -s 1 -v -a 1 -o PacBio.gtf PacBio.sorted.bam
+stringtie -p 1 -j 1 -c 0.001 -s 1 -v -a 1 -o PacBio.gtf SRR12933206.sorted.bam
 
 # 3. Obtaining assembled transcripts with gffread
 gffread -w assembled-transcripts.fasta -g hg38.fa PacBio.gtf
@@ -1539,12 +1593,6 @@ mv tsebra_compare* ./gffcompare_tsebra
 #### Danio rerio
 ```
 cd PacBio_Danio_rerio
-
-# short read alignments
-samtools merge illumina-merged.bam SRR5865383.bam SRR5865384.bam -@ 40 -f
-samtools sort -o illumina-merged.sorted.bam illumina-merged.bam -@ 40
-samtools index illumina-merged.sorted.bam
-rm merged.bam
 
 
 # BRAKER1 run
