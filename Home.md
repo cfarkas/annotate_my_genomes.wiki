@@ -481,7 +481,13 @@ mv final_annotated.format2.bed final_annotated.format.bed                       
 
 To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes#vi-post-processing-add-ncbi-annotation-outputs
 
-#### 4) Run homolog_parser.sh with ```parsed_results.tab```, ```final_annotated.format.bed``` and ```Ref_Transcript_Annotation.csv```
+#### 4) Run ```homolog_parser.py```
+```parsed_results.tab```, ```final_annotated.format.bed``` and ```Ref_Transcript_Annotation.csv``` must be in current directory
+```
+python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py 
+```
+Then, the final intersection can be achieved with BEDTools as follows:
+
 
 
 #### Note:
