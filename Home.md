@@ -436,7 +436,7 @@ bash commands
 
 The following steps will annotate novel proteins and identify paralogs within the novel genes identified by the pipeline.
 
-#### 1) Obtaining parsed_results.tab file
+#### 1) Obtaining ```parsed_results.tab``` file
 
   Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes. Taxonomy proteome numbers can be found here: https://www.uniprot.org/proteomes/
 
@@ -462,7 +462,7 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results
 - ```parsed_results.tab``` will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates. This file will be used as input in following steps.
 
 
-#### 2) Obtaining final_annotated.format.bed file
+#### 2) Obtaining ```final_annotated.format.bed``` file
 
 Now, final_annotated.gtf needs to be converted to BED format as follows:
 
@@ -475,9 +475,9 @@ sed -i 's/ID=/\t/'g final_annotated.format.bed                                  
 awk '{print $1"\t"$2"\t"$3"\t"$4"\t"$5}' final_annotated.format.bed > final_annotated.format2.bed  # extract first five columns from bed file
 mv final_annotated.format2.bed final_annotated.format.bed                                          # rename files
 ```
-```final_annotated.format.bed``` contains annotations in BED format and will be used as input in following steps.
+- ```final_annotated.format.bed``` will contains annotations in BED format and will be used as input in following steps.
 
-#### 3) Obtaining Ref_Transcript_Annotation.csv file
+#### 3) Obtaining ```Ref_Transcript_Annotation.csv``` file
 
 To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes#vi-post-processing-add-ncbi-annotation-outputs
 
