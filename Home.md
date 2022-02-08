@@ -434,7 +434,11 @@ bash commands
 
 ### (5) Identifying homologs in novel proteins from transcriptome
 
-Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes. Taxonomy proteome numbers can be found here: https://www.uniprot.org/proteomes/
+The following steps will annotate novel proteins and identify paralogs within the novel genes identified by the pipeline.
+
+#### 1) Obtaining parsed_results.tab file
+
+  Users can download up-to-date proteome of the species of interest employing donwload_proteome_uniprot.pl script, providing the correspondent taxid to the species under study. Then, by using novel-prot.fa (generated in the pipeline), the novel predicted proteins can be blasted against the reference proteome to find paralogs/missed genes. Taxonomy proteome numbers can be found here: https://www.uniprot.org/proteomes/
 
 As example from a chicken transcriptome:
 
@@ -455,9 +459,33 @@ python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_
 ## Removing queries with no hits
 awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results.txt
 ```
-- parsed_results.tab will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates.
+- ```parsed_results.tab``` will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates. This file will be used as input in following steps.
 
-- An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit novel-prot.fa file in the server and obtain the annotation of these predicted proteins using curated evidence. 
+
+#### 2) Obtaining final_annotated.format.bed file
+
+Now, final_annotated.gtf needs to be converted to BED format as follows:
+
+```
+# Formatting final_annotated.gtf (to obtain coordinates in bed format)
+
+gtf_to_bed.pl final_annotated.gtf > final_annotated.bed                                            # gtf_to_bed.pl from cufflinks
+sed 's/;/\t/'g final_annotated.bed > final_annotated.format.bed                                    # convert ";" to TAB
+sed -i 's/ID=/\t/'g final_annotated.format.bed                                                     # convert "ID=" to TAB
+awk '{print $1"\t"$2"\t"$3"\t"$4"\t"$5}' final_annotated.format.bed > final_annotated.format2.bed  # extract first five columns from bed file
+mv final_annotated.format2.bed final_annotated.format.bed                                          # rename files
+```
+```final_annotated.format.bed``` contains annotations in BED format and will be used as input in following steps.
+
+#### 3) Obtaining Ref_Transcript_Annotation.csv file
+
+To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes#vi-post-processing-add-ncbi-annotation-outputs
+
+#### 4) Run homolog_parser.sh with ```parsed_results.tab```, ```final_annotated.format.bed``` and ```Ref_Transcript_Annotation.csv```
+
+
+#### Note:
+An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit novel-prot.fa file in the server and obtain the annotation of these predicted proteins using curated evidence. 
 
 
 ### (6) rnaQUAST analysis of my transcriptome 
