@@ -432,7 +432,7 @@ bash commands
 
 - {gene_id}.cons files contain conserved regions within transcripts and could suitable for PCR primer picking. Users can go to https://www.ncbi.nlm.nih.gov/tools/primer-blast/ , paste this sequences and pick appropiate primers, specifying the genome to discard off-targets. Aditionally, users can compare a precomputed primer list for each gene here: https://gecftools.epfl.ch/getprime
 
-### (5) Identifying homologs in novel proteins from transcriptome
+### (5) Annotate and identify homologs in novel proteins from transcriptome
 
 The following steps will annotate novel proteins and identify paralogs within the novel genes identified by the pipeline.
 
