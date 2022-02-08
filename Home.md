@@ -489,9 +489,9 @@ python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref R
 ```
 Then, the final intersection can be achieved with BEDTools as follows:
 ```
-bedtools window -a Novel_protein_with_coordinates.bed -b Reference_annotation_with_coordinates.bed -w 50000 > final_intersection.bed
+bedtools window -a Novel_protein_with_coordinates.bed -b Reference_annotation_with_coordinates.bed -w 250000 > final_intersection.bed
 ```
-In this example, we used a window of 50000 base pairs upstream and downstream of the genomic position of each novel transcript to intersect Reference transcripts (total range of 100000 bp). 
+In this example, we used a window of 250000 base pairs upstream and downstream of the genomic position of each novel transcript to intersect Reference transcripts (total range of 500000 bp). 
 
 
 #### Note:
