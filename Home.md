@@ -496,7 +496,7 @@ Finally, a python parser called homolog_parser.py will integrate ```parsed_resul
 ```
 python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref Ref_Transcript_Annotation.csv --blastp parsed_results.tab --bed final_annotated.format.bed --eggnog out.emapper.annotations.xlsx
 ```
-Assigned gene IDs to novel proteins can be double-checked in NCBI and/or Ensembl to discover missing genes in current annotations or novel paralogs (if a gene with the same gene symbol as assigned to the novel protein locates close).  
+Assigned gene IDs to novel proteins can be double-checked in NCBI and/or Ensembl to discover missing genes in current annotations or novel paralogs (if a novel gene share gene symbol with a gene locating in the same loci).  
 
 ### (6) rnaQUAST analysis of my transcriptome 
 
