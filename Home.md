@@ -496,16 +496,7 @@ Finally, a python parser called homolog_parser.py will integrate ```parsed_resul
 ```
 python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref Ref_Transcript_Annotation.csv --blastp parsed_results.tab --bed final_annotated.format.bed --eggnog out.emapper.annotations.xlsx
 ```
-Then, the final intersection can be achieved with BEDTools as follows:
-```
-bedtools window -a eggNOG-mapper-blastp-with_coordinates.bed -b Reference_annotation_with_coordinates.bed -w 250000 > final_intersection.bed
-```
-In this example, we used a window of 250000 base pairs upstream and downstream of the genomic position of each novel transcript to intersect Reference transcripts (total range of 500000 bp). 
-
-
-#### Note:
-An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit novel-prot.fa file in the server and obtain the annotation of these predicted proteins using curated evidence. 
-
+Assigned gene IDs to novel proteins can be double-checked in NCBI and/or Ensembl to discover missing genes in current annotations or novel paralogs (if a gene with the same gene symbol as assigned to the novel protein locates close).  
 
 ### (6) rnaQUAST analysis of my transcriptome 
 
