@@ -481,15 +481,24 @@ mv final_annotated.format2.bed final_annotated.format.bed                       
 
 To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes#vi-post-processing-add-ncbi-annotation-outputs
 
+#### 4) Obtaining eggNOG-mapper annotations
+
+An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit ```novel-prot.fa``` file here: ```http://eggnog-mapper.embl.de/```  and obtain the annotation of these predicted proteins using curated evidence. The output ```out.emapper.annotations.xlsx``` will be used as input in following steps
+
 #### 4) Run ```homolog_parser.py```
-A python parser called homolog_parser.py will take ```parsed_results.tab```, ```final_annotated.format.bed``` and ```Ref_Transcript_Annotation.csv``` as inputs and will return
-```Novel_protein_with_coordinates.bed``` and ```Reference_annotation_with_coordinates.bed``` files, containing Novel and Reference transcripts annotated with genomic coordinates in BED format. ```homolog_parser.py``` can be runned as follows:
+Finally, a python parser called homolog_parser.py will integrate ```parsed_results.tab```, ```final_annotated.format.bed```, ```Ref_Transcript_Annotation.csv``` and ```out.emapper.annotations.xlsx```as inputs and will return:
+
+- ```Novel_protein_with_coordinates.bed``` and ```Reference_annotation_with_coordinates.bed``` files, containing Novel and Reference transcripts annotated with genomic coordinates in BED format. 
+- ```eggNOG-mapper-blastp-intersections.csv```, a complete annotation table of novel proteins, characterized by eggNOG-mapper and blastp analysis against UniProt.
+- ```eggNOG-mapper-blastp-with_coordinates.bed``` the latter annotation table, filtered and formatted as a BED file
+
+```homolog_parser.py``` can be runned as follows:
 ```
-python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref Ref_Transcript_Annotation.csv --blastp parsed_results.tab --bed final_annotated.format.bed
+python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref Ref_Transcript_Annotation.csv --blastp parsed_results.tab --bed final_annotated.format.bed --eggnog out.emapper.annotations.xlsx
 ```
 Then, the final intersection can be achieved with BEDTools as follows:
 ```
-bedtools window -a Novel_protein_with_coordinates.bed -b Reference_annotation_with_coordinates.bed -w 250000 > final_intersection.bed
+bedtools window -a eggNOG-mapper-blastp-with_coordinates.bed -b Reference_annotation_with_coordinates.bed -w 250000 > final_intersection.bed
 ```
 In this example, we used a window of 250000 base pairs upstream and downstream of the genomic position of each novel transcript to intersect Reference transcripts (total range of 500000 bp). 
 
