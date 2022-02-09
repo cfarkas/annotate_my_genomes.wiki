@@ -483,7 +483,7 @@ To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cf
 
 #### 4) Obtaining eggNOG-mapper annotations
 
-An excellent tool to identify orthologs is eggNOG-mapperv2: http://eggnog-mapper.embl.de/ (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit ```novel-prot.fa``` file here: ```http://eggnog-mapper.embl.de/```  and obtain the annotation of these predicted proteins using curated evidence. The output ```out.emapper.annotations.xlsx``` will be used as input in following steps
+An excellent tool to identify orthologs is eggNOG-mapperv2 (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit ```novel-prot.fa``` file here: http://eggnog-mapper.embl.de/ and obtain the annotation of these predicted proteins using curated evidence. The output ```out.emapper.annotations.xlsx``` will be used as input in following steps
 
 #### 4) Run ```homolog_parser.py```
 Finally, a python parser called homolog_parser.py will integrate ```parsed_results.tab```, ```final_annotated.format.bed```, ```Ref_Transcript_Annotation.csv``` and ```out.emapper.annotations.xlsx```as inputs and will return:
