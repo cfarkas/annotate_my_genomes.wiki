@@ -505,7 +505,7 @@ conda install --channel conda-forge --channel bioconda pybedtools
 pip install xlrd==1.2.0
 ```
 
-Finally, assigned gene IDs to novel proteins can be double-checked in NCBI and/or Ensembl to discover missing genes in current annotations or novel paralogs (if a novel gene share gene symbol with a gene locating in the same loci).  
+Finally, assigned gene IDs to novel proteins can be double-checked in NCBI and/or Ensembl to discover missing genes in current annotations or novel paralogs (if a novel gene share gene symbol with a gene locating within the same loci).  
 
 ### (6) rnaQUAST analysis of my transcriptome 
 
