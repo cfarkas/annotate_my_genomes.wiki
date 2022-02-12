@@ -486,7 +486,7 @@ To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cf
 An excellent tool to identify orthologs is eggNOG-mapperv2 (see Cantalapiedra et al, 2021. https://www.biorxiv.org/content/10.1101/2021.06.03.446934v2). This tool perform functional annotation, orthology assignments, and domain prediction among other characterization of novel proteins. Users can submit ```novel-prot.fa``` file here: http://eggnog-mapper.embl.de/ and obtain the annotation of these predicted proteins using curated evidence. The output ```out.emapper.annotations.xlsx``` will be used as input in following steps
 
 #### 4) Run ```homolog_parser.py```
-Finally, a python parser called homolog_parser.py will integrate ```parsed_results.tab```, ```final_annotated.format.bed```, ```Ref_Transcript_Annotation.csv``` and ```out.emapper.annotations.xlsx``` inputs and will return:
+Finally, a python parser called homolog_parser.py will integrate ```parsed_results.tab```, ```final_annotated.format.bed```, ```Ref_Transcript_Annotation.csv``` and ```out.emapper.annotations.xlsx``` inputs, and will return:
 
 - ```Novel_protein_with_coordinates.bed``` and ```Reference_annotation_with_coordinates.bed``` files, containing Novel and Reference transcripts annotated with genomic coordinates in BED format. 
 - ```eggNOG-mapper-blastp-intersections.csv```, a complete annotation table of novel proteins, characterized by eggNOG-mapper and blastp analysis against UniProt.
