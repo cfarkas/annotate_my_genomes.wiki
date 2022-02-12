@@ -496,6 +496,18 @@ Finally, a python parser called homolog_parser.py will integrate ```parsed_resul
 ```
 python /path/to/annotate_my_genomes/additional_scripts/homolog_parser.py --Ref Ref_Transcript_Annotation.csv --blastp parsed_results.tab --bed final_annotated.format.bed --eggnog out.emapper.annotations.xlsx
 ```
+The following outputs will be generated
+```
+Novel_protein_with_coordinates.bed ==> corresponds to a BED file containing novel proteins with mapped coordinates
+
+Reference_annotation_with_coordinates.bed ==> corresponds to a BED file containing annotated proteins with mapped coordinates
+
+eggNOG-mapper-blastp-intersections.csv ==> corresponds to a csv file containing eggNOG-mapper + blastp intersections
+
+eggNOG-mapper-blastp-with_coordinates.bed ==> corresponds to a BED file containing eggNOG-mapper + blastp intersections
+```
+- The main output ```eggNOG-mapper-blastp-intersections.csv``` will contain eggNOG-mapper + blastp intersections, including mapped coordinates of each novel transcript. 
+
 The following requirements needs to be installed prior to running the script:
 
 ```
