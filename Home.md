@@ -450,7 +450,8 @@ perl /path/to/annotate_my_genomes/additional_scripts/download_proteome_uniprot.p
 makeblastdb -in 9031.fasta -dbtype 'prot' -out 9031
 
 ## Blast novel protein sequences (using 15 threads, max targets= 1, output format=xml)
-blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-prot.fa -num_threads 15 -outfmt 5
+sed 's/gene=.*//' novel-prot.fa > novel-prot.formatted.fa                                     # format novel-prot.fa first
+blastp -db 9031 -max_hsps 1 -max_target_seqs 1 -out blast_results -query novel-prot.formatted.fa -num_threads 15 -outfmt 5
 
 ## Parsing blast results (min_identity 90, min_alignment_length 100). Thanks to: https://github.com/sandyjmacdonald/blast_parser. 
 # requires BioPython installed: pip3 install biopython 
@@ -458,7 +459,6 @@ python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_
 
 ## Removing queries with no hits
 awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results.txt
-sed -i 's/gene=/\t/'g parsed_results.tab  # formatting extra column containing "gene=", if present.
 ```
 - ```parsed_results.tab``` will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates. This file will be used as input in following steps.
 
