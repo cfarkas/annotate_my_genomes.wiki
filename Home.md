@@ -458,6 +458,7 @@ python /path/to/annotate_my_genomes/additional_scripts/blast_parser.py -i blast_
 
 ## Removing queries with no hits
 awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results.txt
+sed -i 's/gene=/\t/'g parsed_results.tab  # formatting extra column containing "gene=", if present.
 ```
 - ```parsed_results.tab``` will contain matched proteins to the provided reference (if not missed genes in the reference annotation). Proteins with identity closed to 100% and within the same chromosome are good paralog candidates. This file will be used as input in following steps.
 
