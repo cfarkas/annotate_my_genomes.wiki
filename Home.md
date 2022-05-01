@@ -476,6 +476,8 @@ Users will need cufflinks installed ```sudo apt-get install -y cufflinks```
 ```
 # Formatting final_annotated.gtf (to obtain coordinates in bed format)
 
+wget https://raw.githubusercontent.com/TransDecoder/TransDecoder/master/util/gtf_to_bed.pl && chmod 755 gtf_to_bed.pl
+
 gtf_to_bed.pl final_annotated.gtf > final_annotated.bed                                            # gtf_to_bed.pl from cufflinks
 sed 's/;/\t/'g final_annotated.bed > final_annotated.format.bed                                    # convert ";" to TAB
 sed -i 's/ID=/\t/'g final_annotated.format.bed                                                     # convert "ID=" to TAB
