@@ -467,6 +467,8 @@ awk -F'\t' '$2!=""' parsed_results.txt > parsed_results.tab && rm parsed_results
 
 Now, final_annotated.gtf needs to be converted to BED format as follows:
 
+Users will need cufflinks installed ```sudo apt-get install -y cufflinks```
+
 ```
 # Formatting final_annotated.gtf (to obtain coordinates in bed format)
 
