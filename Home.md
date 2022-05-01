@@ -276,6 +276,10 @@ Description can be found at the webpage: http://www.clustal.org/omega/. A way to
 ```
 sudo apt-get install clustalo
 ```
+### (8) Obtaining and installing Cufflinks: http://cole-trapnell-lab.github.io/cufflinks/
+```
+sudo apt-get install -y cufflinks
+```
 
 # II) Obtaining StringTie GTF file for annotation. 
 ### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
