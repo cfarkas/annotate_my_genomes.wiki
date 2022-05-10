@@ -104,7 +104,7 @@ cd Augustus
 make
 
 ### To run BRAKER2, export the following paths
-export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/config
+export AUGUSTUS_CONFIG_PATH=/home/wslab/braker2_install/BRAKER/Augustus/config/
 export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
