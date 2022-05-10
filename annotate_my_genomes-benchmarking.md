@@ -53,9 +53,10 @@ sudo cpanm threads
 ### clone repository
 git clone https://github.com/Gaius-Augustus/BRAKER.git
 
-### Unpack gmes_linux_64_4.tar.gz inside BRAKER folder and:
+### Unpack gmes_linux_64_4.tar.gz and and place gm_key_64.gz inside /BRAKER/gmes_linux_64_4/ folder and:
 cd ~/BRAKER/gmes_linux_64_4
 rm gm_key
+gunzip gm_key_64.gz   # this is the user key that was obtain by downloading gmes_linux_64_4.tar.gz
 mv gm_key_64 gm_key
 cp gm_key ~/.gm_key
 
@@ -67,8 +68,10 @@ bash check_install.bash
 
 cd ~/BRAKER/
 
+# This program requires cmake
 conda install -c anaconda cmake
 
+# root
 sudo -i 
 
 apt-get update
@@ -95,7 +98,9 @@ apt-get install cdbfasta diamond-aligner libfile-which-perl libparallel-forkmana
 apt-get install --no-install-recommends python3-biopython
 
 # make Augustus
-cd ~/BRAKER/Augustus
+cd ~/BRAKER/
+git clone https://github.com/Gaius-Augustus/Augustus.git
+cd Augustus
 make
 
 ### To run BRAKER2, export the following paths
