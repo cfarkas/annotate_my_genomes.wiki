@@ -98,6 +98,7 @@ apt-get install cdbfasta diamond-aligner libfile-which-perl libparallel-forkmana
 apt-get install --no-install-recommends python3-biopython
 
 # make Augustus
+# Until Ubuntu 21.04: sudo apt install augustus augustus-data augustus-doc
 cd ~/BRAKER/
 git clone https://github.com/Gaius-Augustus/Augustus.git
 cd Augustus
