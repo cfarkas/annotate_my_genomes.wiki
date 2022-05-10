@@ -110,7 +110,7 @@ export GENEMARK_PATH=/home/wslab/braker2_install/BRAKER/gmes_linux_64_4/
 echo $AUGUSTUS_CONFIG_PATH
 echo $GENEMARK_PATH
 
-### To Run /BRAKER/scripts/braker.pl, users will need Scalar::Util::Numeric perl module. 
+### To Run /BRAKER/scripts/braker.pl, users will need Scalar::Util::Numeric perl module installed. 
 This module can be installed as follows:
 cpanm Scalar::Util::Numeric
              or
