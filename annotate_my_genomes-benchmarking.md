@@ -56,7 +56,7 @@ git clone https://github.com/Gaius-Augustus/BRAKER.git
 ### Unpack gmes_linux_64_4.tar.gz and and place gm_key_64.gz inside /BRAKER/gmes_linux_64_4/ folder and:
 cd ~/BRAKER/gmes_linux_64_4
 rm gm_key
-gunzip gm_key_64.gz   # this is the user key that was obtain by downloading gmes_linux_64_4.tar.gz
+gunzip gm_key_64.gz   # personal user key obtained from here: http://exon.gatech.edu/GeneMark/license_download.cgi 
 mv gm_key_64 gm_key
 cp gm_key ~/.gm_key
 
