@@ -401,7 +401,7 @@ A subdirectory called transcriptome_metrics will contain gene_metrics.txt and tr
 
 ### (3) Detailed transcriptome annotation
 
-Please see: https://github.com/cfarkas/annotate_my_genomes#post-processing-add-ncbi-annotation-outputs
+Please see: https://github.com/cfarkas/annotate_my_genomes/blob/master/README.md#d-post-processing-add-ncbi-annotation-outputs
 
 ### (4) I need the transcript sequences matching each gene. Also validate conserved regions with qPCR. What can I do?:
 
@@ -488,7 +488,7 @@ mv final_annotated.format2.bed final_annotated.format.bed                       
 
 #### 3) Obtaining ```Ref_Transcript_Annotation.csv``` file
 
-To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes#vi-post-processing-add-ncbi-annotation-outputs
+To obtain ```Ref_Transcript_Annotation.csv```, check here: https://github.com/cfarkas/annotate_my_genomes/blob/master/README.md#d-post-processing-add-ncbi-annotation-outputs
 
 #### 4) Obtaining eggNOG-mapper annotations
 
