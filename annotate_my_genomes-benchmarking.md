@@ -358,7 +358,7 @@ hisat2 -x galGal6.fa -p 50 -1 71-B4_S4_R1_001.fq.gz -2 71-B4_S4_R2_001.fq.gz | s
 
 # sorting bam files
 samtools sort 41.bam -@ 50 > 41.sorted.bam
-samtools sort 42.bam -@ 50 > 41.sorted.bam
+samtools sort 42.bam -@ 50 > 42.sorted.bam
 samtools sort 71.bam -@ 50 > 71.sorted.bam
 samtools sort 72.bam -@ 50 > 72.sorted.bam
 
