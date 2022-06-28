@@ -1,9 +1,8 @@
 ## Benchmarking:
 
   We benchmarked annotate_my_genomes performance against:
-- BRAKER2 (https://github.com/Gaius-Augustus/BRAKER)
+- BRAKER1 and BRAKER2 (https://github.com/Gaius-Augustus/BRAKER)
 - TSEBRA (https://github.com/Gaius-Augustus/TSEBRA)
-- SQANTI3 (https://github.com/ConesaLab/SQANTI3)
 - Augustus (https://github.com/Gaius-Augustus/Augustus)
 
 ## Installation of each program:
@@ -117,58 +116,7 @@ cpanm Scalar::Util::Numeric
 conda install -c bioconda perl-scalar-util-numeric
 ```
 
-#### 3) SQANTI3:
-
-In my machine, ```~``` equals ```/home/wslab```
-
-```
-cd ~
-
-### For general users
-wget https://github.com/ConesaLab/SQANTI3/archive/refs/tags/v4.2.tar.gz
-tar -xvf v4.2.tar.gz
-
-### Create Environment
-cd SQANTI3-4.2/
-conda env create -f SQANTI3.conda_env.yml
-source activate SQANTI3.env
-conda activate SQANTI3.env
-
-### download gtfToGenePred inside SQANTI3-4.2/utilities/
-wget http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/gtfToGenePred -P /home/wslab/SQANTI3-4.2/utilities/
-chmod +x /home/wslab/SQANTI3-4.2/utilities/gtfToGenePred 
-
-### Clone and install cDNA_cupcake
-git clone https://github.com/Magdoll/cDNA_Cupcake.git
-
-# Requirements:
-# pip install Cython
-# conda install -c bioconda bcbio-gff
-# conda install -c bioconda cdna_cupcake
-
-cd /home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python setup.py build
-python setup.py install
-```
-
-#### 4) IsoSeq3 (required to assemble transcripts to run SQANTI3)
-```
-# See here: https://github.com/PacificBiosciences/IsoSeq_SA3nUP/wiki/Tutorial%3A-Installing-and-Running-Iso-Seq-3-using-Conda
-
-# Environment and installation:
-conda create -n anaCogent5.2 python=3.7 anaconda
-conda activate anaCogent5.2
-conda install -n anaCogent5.2 biopython
-conda install -n anaCogent5.2 -c http://conda.anaconda.org/cgat bx-python
-conda install -n anaCogent5.2 -c bioconda isoseq3
-conda install -n anaCogent5.2 -c bioconda pbccs
-conda install -n anaCogent5.2 -c bioconda pbcoretools # for manipulating PacBio datasets
-conda install -n anaCogent5.2 -c bioconda bamtools    # for converting BAM to fasta
-conda install -n anaCogent5.2 -c bioconda pysam       # for making CSV reports
-conda install -c bioconda gs-tama
-```
-
-#### 5) TSEBRA (BRAKER1 + BRAKER2 + Long Read transcriptome)
+#### 3) TSEBRA (BRAKER1 + BRAKER2 + Long Read transcriptome)
 
 ```
 # See here: https://github.com/Gaius-Augustus/BRAKER/blob/master/docs/long_reads/long_read_protocol.md
@@ -213,7 +161,7 @@ We tested each pipeline on the following datasets:
 
 #### Gallus gallus
 ```
-### PacBio data (IsoSeq3)
+### PacBio data (IsoSeq)
 
 mkdir PacBio_galGal6 && cd PacBio_galGal6
 # HH23 all transcripts 
@@ -248,7 +196,7 @@ wget -O 71-B4_S4_R2_001.fastq.gz ftp://ftp.sra.ebi.ac.uk/vol1/run/ERR388/ERR3887
 ```
 mkdir PacBio_Mus_musculus && cd PacBio_Mus_musculus
 
-### PacBio data (IsoSeq3)
+### PacBio data (IsoSeq)
 # GSM4118746: C57/BL6J oocyte cells pacbio; Mus musculus; RNA-Seq
 wget -O m54180_190618_225637.subreads.bam https://sra-pub-src-2.s3.amazonaws.com/SRR10267009/m54180_190618_225637.subreads.bam 
 
@@ -429,40 +377,6 @@ samtools merge PacBio_Illumina_merged.bam 4d_7d_merged.sorted.bam 41.sorted.bam 
 samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 30
 samtools index PacBio_Illumina_merged.sorted.bam -@ 30
 rm PacBio_Illumina_merged.bam
-
-
-########################
-### IsoSeq3 protocol ###
-########################
-
-### IsoSeq3 protocol using 30 threads
-dataset create --type SubreadSet merged.subreadset.xml m54027_190807_082031.subreads.bam m54027_190808_044316.subreads.bam m54027_191028_202826.subreads.bam m54027_191029_165345.subreads.bam
-ccs merged.subreadset.xml merged.ccs.bam --noPolish --minPasses 1 -j 30
-mv ccs_report.txt ./merged_ccs_report.txt
-isoseq3 cluster merged.ccs.bam merged.unpolished.bam -j 30
-isoseq3 polish merged.unpolished.transcriptset.xml merged.subreadset.xml merged.polished.bam -j 30
-cat merged.polished.hq.fasta.gz merged.polished.lq.fasta.gz > merged.polished.fasta.gz
-gunzip merged.polished.fasta.gz
-
-
-########################
-### SQANTI3 pipeline ###
-########################
-
-# Using merged.polished.fasta, output from IsoSeq3 pipeline
-
-#### SQANTI3 (finished with errors)
-
-cd PacBio_galGal6/
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta merged.polished.fasta galGal6_ncbiRefSeq.gtf galGal6.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-echo Time taken: $elapsed
 
 
 ######################
@@ -668,37 +582,6 @@ samtools index merged.sorted.bam
 rm merged.bam
 
 
-########################
-### IsoSeq3 pipeline ###
-########################
-
-conda activate anaCogent5.2
-conda install -c bioconda pbbam
-
-pbindex m54180_190618_225637.subreads.bam
-
-conda activate anaCogent5.2
-ccs m54180_190618_225637.subreads.bam ccs.bam --noPolish --minPasses 1 -j 10
-isoseq3 cluster ccs.bam unpolished.bam -j 20
-isoseq3 polish unpolished.transcriptset.xml m54180_190618_225637.subreads.bam polished.bam -j 20
-cat polished.hq.fasta.gz polished.lq.fasta.gz > polished.fasta.gz
-gunzip polished.fasta.gz
-
-
-########################
-### SQANTI3 pipeline ###
-########################
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta polished.fasta mm10_ncbiRefSeq.gtf mm10.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-echo Time taken: $elapsed
-
-
 ######################
 ### GTF generation ###
 ######################
@@ -841,20 +724,6 @@ samtools index merged.sorted.bam
 rm merged.bam
 
 
-########################
-### SQANTI3 pipeline ###
-########################
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta SRR12933206.fastq hg38_ncbiRefSeq.gtf hg38.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-echo Time taken: $elapsed
-
-
 ######################
 ### GTF generation ###
 ######################
@@ -987,20 +856,6 @@ samtools index merged.sorted.bam
 rm merged.bam
 
 
-########################
-### SQANTI3 pipeline ###
-########################
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta long_reads.fastq danRer11_ncbiRefSeq.gtf danRer11.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-echo Time taken: $elapsed
-
-
 ######################
 ### GTF generation ###
 ######################
@@ -1110,22 +965,6 @@ samtools index merged.sorted.bam
 rm merged.bam
 
 
-########################
-### SQANTI3 pipeline ###
-########################
-
-cat L1_rep1.fastq.gz L1_rep2.fastq.gz L2_rep1.fastq.gz L2_rep2.fastq.gz L3_rep1.fastq.gz L3_rep2.fastq.gz L4_rep1.fastq.gz L4_rep2.fastq.gz > long_reads.fastq.gz
-gunzip long_reads.fastq.gz
-
-conda activate SQANTI3.env
-begin=`date +%s`
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/sequence/
-export PYTHONPATH=$PYTHONPATH:/home/wslab/SQANTI3-4.2/cDNA_Cupcake/
-python /home/wslab/SQANTI3-4.2/sqanti3_qc.py --force_id_ignore --cpus 30 --output SQANTI_output --fasta long_reads.fastq ce11_ncbiRefSeq.gtf ce11.fa
-end=`date +%s`
-elapsed=`expr $end - $begin`
-
-
 ######################
 ### GTF generation ###
 ######################
@@ -1210,9 +1049,6 @@ We benchmarked annotated GTF assemblies from each pipeline using Gffcompare, as 
 ```
 cd PacBio_galGal6
 
-### SQANTI3 gtf
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
-
 ### Test1 BRAKER2
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test1_braker2 ./test1_braker2/braker/braker.gtf
 
@@ -1226,19 +1062,13 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test3_braker2 ./test3_b
 gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o test4_braker2 ./test4_braker2/braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina ./output1/output_files/
 
 ### annotate_my_genomes (illumina + PacBio, guided)
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/output_files/
 
 ### annotate_my_genomes (illumina alone)
-gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output3/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o annotate_my_genomes_illumina_alone ./output3/output_files/
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
@@ -1256,21 +1086,14 @@ gffcompare -R -r galGal6_ncbiRefSeq.gtf -s galGal6.fa -o AUGUSTUS_compare AUGUST
 ```
 cd PacBio_Mus_musculus
 
-### SQANTI3 gtf
-gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
-
 ### BRAKER2
 gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o braker_compare ./braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
-gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina ./output1/output_files/
 
 ### annotate_my_genomes (illumina + PacBio, guided)
-gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/output_files/
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
@@ -1288,21 +1111,14 @@ gffcompare -R -r mm10_ncbiRefSeq.gtf -s mm10.fa -o AUGUSTUS_compare AUGUSTUS.gtf
 ```
 cd PacBio_Homo_sapiens
 
-### SQANTI3 gtf
-gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
-
 ### BRAKER2
 gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o braker_compare ./braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
-gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina ./output1/output_files/
 
 ### annotate_my_genomes (illumina + PacBio, guided)
-gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/output_files/
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
@@ -1320,21 +1136,14 @@ gffcompare -R -r hg38_ncbiRefSeq.gtf -s hg38.fa -o AUGUSTUS_compare AUGUSTUS.gtf
 ```
 cd PacBio_Danio_rerio
 
-### SQANTI3 gtf
-gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
-
 ### BRAKER2
 gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o braker_compare ./braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
-gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina ./output1/output_files/
 
 ### annotate_my_genomes (illumina + PacBio, guided)
-gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/output_files/
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
@@ -1352,21 +1161,14 @@ gffcompare -R -r danRer11_ncbiRefSeq.gtf -s danRer11.fa -o AUGUSTUS_compare AUGU
 ```
 cd PacBio_C_elegans
 
-### SQANTI3 gtf
-gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o SQANTI3_compare SQANTI_output_corrected.gtf
-
 ### BRAKER2
 gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o braker_compare ./braker/braker.gtf
 
 ### annotate_my_genomes (illumina + PacBio)
-gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina ./output1/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina ./output1/output_files/
 
 ### annotate_my_genomes (illumina + PacBio, guided)
-gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/add_ncbi_annotation_2022XXXX_XXXXXX/output_files/
-
-* 2022XXXX_XXXXXX refers to year'month'date_hour'minute'seconds at the time of execution
+gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o annotate_my_genomes_PacBio+illumina_guided ./output2/output_files/
 
 ### Ab initio AUGUSTUS predictions from UCSC (as GTF)
 
@@ -1424,7 +1226,7 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping polished IsoSeq3 reads
+# 1. mapping polished IsoSeq reads
 minimap2 -ax splice galGal6.fa all_seqs.fasta > PacBio.merged.sam -t 30
 samtools view -S -b PacBio.merged.sam > PacBio.merged.bam --threads 30
 samtools sort PacBio.merged.bam> PacBio.merged.sorted.bam --threads 30 && samtools index PacBio.merged.sorted.bam -@ 30
@@ -1500,7 +1302,7 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping polished IsoSeq3 reads
+# 1. mapping polished IsoSeq reads
 minimap2 -ax splice mm10.fa polished.fasta > PacBio.sam -t 30
 samtools view -S -b PacBio.sam > PacBio.bam
 samtools sort PacBio.bam > PacBio.sorted.bam --threads 30 && samtools index PacBio.sorted.bam -@ 30
@@ -1572,7 +1374,7 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping IsoSeq3 reads: 
+# 1. mapping IsoSeq reads: 
 samtools sort -o SRR12933206.sorted.bam SRR12933206.bam -@ 30
 samtools index SRR12933206.sorted.bam
 
@@ -1644,7 +1446,7 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping IsoSeq3 reads
+# 1. mapping IsoSeq reads
 minimap2 -ax splice danRer11.fa SRR5865381.fastq.gz -t 30 | samtools view -bS - > SRR5865381.bam
 minimap2 -ax splice danRer11.fa SRR5865382.fastq.gz -t 30 | samtools view -bS - > SRR5865382.bam
 
@@ -1720,7 +1522,7 @@ echo Time taken: $elapsed
 
 conda activate braker2
 
-# 1. mapping IsoSeq3 reads: merged.sorted.bam, already mapped.
+# 1. mapping IsoSeq reads: merged.sorted.bam, already mapped.
 
 # 2. GTF generation with stringtie
 stringtie -p 1 -j 1 -c 0.001 -s 1 -v -a 1 -o PacBio.merged.gtf merged.sorted.bam
