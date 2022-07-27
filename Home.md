@@ -426,7 +426,7 @@ awk 'seen[$0]++ == 1' gene_id.1.tab > gene_id.tab && rm gene_id.1.tab
 genome-download galGal6
 
 # Generate "commands" file using provided list of genes 
-awk '{print "./get-transcripts.sh -f final_annotated.gtf -g galGal6.fa " $0}' gene_id.tab > commands
+awk '{print "./get-transcripts.sh -f final_annotated.gtf -g galGal6.fa -i " $0}' gene_id.tab > commands
 
 # Execute "commands" file
 bash commands
