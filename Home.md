@@ -340,9 +340,10 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorte
 3) Transcript assembly using Reference GTF as guide
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
 ```
-#### Example 3: Using ```StringTie --mix``` (Reccomended)
+#### Example 3: Using ```StringTie --mix``` (Recommended)
 
-The new method ```StringTie --mix``` method enable high accurate transcriptome assembly: (https://doi.org/10.1371/journal.pcbi.1009730). We encourage to use this new method with hybrid RNA sequencing, as follows:
+- The new method ```StringTie --mix``` method enable high accurate transcriptome assembly: (https://doi.org/10.1371/journal.pcbi.1009730). 
+- We encourage to use this new method with hybrid RNA sequencing, as follows:
  
 ```
 ## Obtaining GTF (StringTie-mix.gtf) from PacBio and Illumina alignments with StringTie mix (using Reference GTF as guide)
