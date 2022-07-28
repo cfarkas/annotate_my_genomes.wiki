@@ -343,7 +343,7 @@ stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf Pa
 #### Example 3: Using ```StringTie --mix``` (Recommended)
 
 - The new method ```StringTie --mix``` method enable high accurate transcriptome assembly: (https://doi.org/10.1371/journal.pcbi.1009730). 
-- We encourage to use this new method with hybrid RNA sequencing, as follows:
+- We encourage to use this new transcriptome assembly method with hybrid RNA sequencing. The latter can be done as follows:
  
 ```
 ## Obtaining GTF (StringTie-mix.gtf) from PacBio and Illumina alignments with StringTie mix (using Reference GTF as guide)
