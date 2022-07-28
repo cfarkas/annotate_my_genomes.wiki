@@ -331,14 +331,24 @@ samtools merge PacBio_Illumina_merged.bam aln_galGal6.bam 41.bam -@ 15 -f
 samtools sort -o PacBio_Illumina_merged.sorted.bam PacBio_Illumina_merged.bam -@ 15
 samtools index PacBio_Illumina_merged.sorted.bam
 
-# Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
+1) Obtaining GTF (transcripts.gtf) from the above alignment using StringTie
 stringtie -p 1 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
-# If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
+2) If the above fails, users can increase -j and -c parameters (useful for large BAM file processing)
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf PacBio_Illumina_merged.sorted.bam
 
-# Transcript assembly using Reference GTF as guide
+3) Transcript assembly using Reference GTF as guide
 stringtie -p 1 -j 2 -c 2 -v -a 4 -o transcripts.gtf -G galGal6_ncbiRefSeq.gtf PacBio_Illumina_merged.sorted.bam
+
+
+4) Obtaining GTF (StringTie-mix.gtf) from PacBio and Illumina alignments with StringTie mix (using Reference GTF as guide)
+
+# Sort and Index Illumina and PacBio bam files, using 15 threads
+samtools sort -o 41.sorted.bam 41.bam -@ 15 && samtools index 41.sorted.bam                              # Illumina 
+samtools sort -o aln_galGal6.sorted.bam aln_galGal6.bam -@ 15 && samtools index aln_galGal6.sorted.bam   # PacBio 
+
+# Run StringTie mix, using --mix flag
+stringtie --mix -G galGal6_ncbiRefSeq.gtf -o StringTie-mix.gtf 41.sorted.bam aln_galGal6.sorted.bam                    
 ```
 
 # III) Usage examples
