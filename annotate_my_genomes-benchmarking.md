@@ -1,4 +1,4 @@
-## Benchmarking:
+## Benchmarking (Real Datasets):
 
   We benchmarked annotate_my_genomes performance against:
 - BRAKER1 and BRAKER2 (https://github.com/Gaius-Augustus/BRAKER)
@@ -1549,3 +1549,120 @@ gffcompare -R -r ce11_ncbiRefSeq.gtf -s ce11.fa -o tsebra_compare tsebra.gtf
 mkdir gffcompare_tsebra
 mv tsebra_compare* ./gffcompare_tsebra
 ```
+
+
+## Benchmarking (Simulated Datasets):
+
+We simulated PacBio and Illumina data using ReSeq (https://github.com/schmeing/ReSeq) and IsoSeqSim tools (https://github.com/yunhaowang/IsoSeqSim), respectively. 
+
+## Installation of each program:
+
+At January 2022 on Ubuntu 21.04 :
+
+#### 1) ReSeq: 
+```
+# debian Requirements: 
+sudo apt install build-essential
+sudo apt-get install zlib1g-dev
+sudo apt-get install libbz2-dev
+sudo apt-get install python3-dev
+sudo apt-get install git
+sudo apt-get install cmake
+sudo apt-get install swig
+
+# boost : https://stackoverflow.com/questions/12578499/how-to-install-boost-on-ubuntu
+
+wget -O boost_1_79_0.tar.gz https://sourceforge.net/projects/boost/files/boost/1.79.0/boost_1_79_0.tar.gz/download
+tar xzvf boost_1_79_0.tar.gz
+cd boost_1_79_0/
+
+sudo apt-get update
+sudo apt-get install build-essential g++ python-dev autotools-dev libicu-dev libbz2-dev libboost-all-dev
+./bootstrap.sh --prefix=/usr/local/bin/
+./b2
+
+The Boost C++ Libraries were successfully built!
+
+The following directory should be added to compiler include paths:
+
+    /mnt/05b41c36-2c2a-47ff-8539-154dec9a2e7d/boost_1_79_0
+
+The following directory should be added to linker library paths:
+
+    /mnt/05b41c36-2c2a-47ff-8539-154dec9a2e7d/boost_1_79_0/stage/lib
+
+# ReSeq
+git clone https://github.com/schmeing/ReSeq.git
+cd ReSeq
+mkdir build
+cd build
+cmake .. 
+make
+sudo cp ./bin/* /usr/local/bin/
+```
+
+#### 2) IsoSeqSim:
+
+```
+git clone https://github.com/yunhaowang/IsoSeqSim.git
+# binaries are located here:
+cd /mnt/05b41c36-2c2a-47ff-8539-154dec9a2e7d/IsoSeqSim/bin/isoseqsim/
+```
+
+## Representative run for IsoSeqSim (Gallus gallus, galGal6):
+```
+# Inputs: 
+- Reference annotation: galGal6_ncbiRefSeq.gtf
+
+# Converting GTF to GPD format
+python2 ./IsoSeqSim/utilities/py_isoseqsim_gtf2gpd.py -i galGal6_ncbiRefSeq.gtf -o galGal6_ncbiRefSeq.gpd
+
+# Run IsoSeqSim:
+python2 ./IsoSeqSim/bin/isoseqsim.py -g galGal6.fa -a galGal6_ncbiRefSeq.gtf \
+--c5 ./IsoSeqSim/utilities/5_end_completeness.PacBio-P6-C4.tab \
+--c3 ./IsoSeqSim/utilities/3_end_completeness.PacBio-P6-C4.tab \
+--nbn 20 \
+-o isoseqsim/simulated_reads_normal.fa -t galGal6_ncbiRefSeq.gpd --tempdir isoseqsim/temp_normal --cpu 30
+```
+
+## Representative run for ReSeq (Gallus gallus, galGal6):
+```
+1) Map real illumina RNA-seq reads against reference transcriptome:
+
+# align short illumina reads agains NCBI_transcripts, using 30 threads
+bowtie2 -p 50 -X 2000 -x NCBI_transcripts -1 41-A3_S1_R1_001.fastq.gz -2 41-A3_S1_R2_001.fastq.gz | samtools view -bS - > 41.bam
+bowtie2 -p 50 -X 2000 -x NCBI_transcripts -1 41-B3_S2_R1_001.fastq.gz -2 41-B3_S2_R2_001.fastq.gz | samtools view -bS - > 42.bam
+bowtie2 -p 50 -X 2000 -x NCBI_transcripts -1 71-A4_S3_R1_001.fastq.gz -2 71-A4_S3_R2_001.fastq.gz | samtools view -bS - > 71.bam
+bowtie2 -p 50 -X 2000 -x NCBI_transcripts -1 71-B4_S4_R1_001.fastq.gz -2 71-B4_S4_R2_001.fastq.gz | samtools view -bS - > 72.bam
+
+# sorting bam files
+samtools sort 41.bam -@ 50 > 41.sorted.bam
+samtools sort 42.bam -@ 50 > 42.sorted.bam
+samtools sort 71.bam -@ 50 > 71.sorted.bam
+samtools sort 72.bam -@ 50 > 72.sorted.bam
+
+# index bam files
+samtools index 41.sorted.bam -@ 15 && rm 41.bam
+samtools index 42.sorted.bam -@ 15 && rm 42.bam
+samtools index 71.sorted.bam -@ 15 && rm 71.bam
+samtools index 72.sorted.bam -@ 15 && rm 72.bam
+
+# Merge illumina bam files
+samtools merge Illumina_merged.bam 41.sorted.bam 42.sorted.bam 71.sorted.bam 72.sorted.bam -@ 50 -f
+samtools sort -o Illumina_merged.sorted.bam Illumina_merged.bam -@ 50
+samtools index Illumina_merged.sorted.bam -@ 50
+rm Illumina_merged.bam
+
+2) Run ReSeq:
+
+## Inputs: 
+- Reference transcriptome: NCBI_transcripts.fa
+- Real Illumina mapped reads: Illumina_merged.sorted.bam
+- Paired real Illumina RNA-seq reads
+
+reseq illuminaPE -j 30 -c 20 -r NCBI_transcripts.fa -b Illumina_merged.sorted.bam -1 illumina_simulated_data_1.fq -2 illumina_simulated_data_2.fq
+pigz -p 30 illumina_simulated_data_*.fq
+```
+
+Benchmarking on simulations were carried out as done with real datasets as above. 
+
