@@ -111,7 +111,7 @@ sudo cp KmerInShort /usr/local/bin/
 
 # Installing fasta_ushuffle
 
-git clone git://github.com/agordon/fasta_ushuffle.git
+git clone https://github.com/agordon/fasta_ushuffle.git
 cd fasta_ushuffle
 make
 sudo cp ushuffle /usr/local/bin/
