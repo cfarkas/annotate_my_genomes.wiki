@@ -10,7 +10,7 @@ gene_id "YF5"; transcript_id "STRG.40.1" ---> 40 = assembled transfrag; 1 = isof
 - Retrieve coding sequences (cds.fa) and correspondent protein sequences (prot.fa), including a GTF containing coding transcripts only. cds are resolved with TransDecoder software (https://github.com/TransDecoder/TransDecoder/wiki) and lncRNAs are predicted with FEELnc tool (https://github.com/tderrien/FEELnc). 
 - Novel coding sequences (novel-cds.fa) and correspondent proteins (novel-prot.fa) will be reported.
 
-# I) Installation of dependences 
+# I) Manual Installation of dependences 
 ## Mandatory Dependences:
 
 ### (1) Obtaining and installing latest Anaconda (Anaconda3 2020.02)
