@@ -648,6 +648,9 @@ rnaQUAST.py --transcripts NCBI_transcripts.fa --reference galGal6.fa --gtf galGa
 
 In this case, we will replicate the above analysis using triplicate sequencing gene count of 12 and 16 days from GSE114129 study (https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114129), also provided in this repo as "gene_counts_GSE114129":
 
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 # SHELL
 htseq-count -t transcript --stranded=no --format bam E12_1.bam E12_2.bam E12_3.bam E16_1.bam E16_2.bam E16_3.bam final_annotated.gtf > gene_counts
@@ -689,8 +692,13 @@ EnhancedVolcano(out$table,
 dev.off()
 ```
 
+</details>
+
 ### (8) Differential exon usage analysis with DEXSeq 
 We will present a custom differential exon usage analysis between two replicates of chicken subcommisural organ transcriptomes at HH23/HH30 stages by employing DEXSeq (https://bioconductor.org/packages/release/bioc/html/DEXSeq.html). For simplicity, we will name HH23 samples as 41-42 and HH30 samples as 71-72 (4 and 7 indicates days of development). Prior to quantify illumina BAM files, we need to convert the GTF file to GFF with a custom python scripts from DEXseq (provided in this repository as dexseq_prepare_annotation_fixed.py) as follows:   
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 ## Obtaining gff file for counting by filtering unstranded transcripts in GTF file
@@ -773,10 +781,14 @@ dev.off()
 ```
 The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
 
+</details>
 
 ## (9) Ex90N50 value of my transcriptome:
 
 By definition, Ex90N50 value refers the contig N50 value based on the set of transcripts representing 90% of the expression data. By using an assembled transcriptome (i.e.: NCBI_transcripts.fa) and illumina reads, this can be calculated as follows:
+
+<details>
+  <summary>Click to expand code</summary>
 
 1) Use salmon to quantify reads mapped to each transcriptome:
 ```
@@ -822,3 +834,5 @@ seqkit tab2fx transcripts_filtered.tab > Ex90N50.fa
 prinseq-lite.pl -fasta Ex90N50.fa -stats_all
 ```
 N50 value (in this case Ex90N50) will be reported along with other statistics. 
+
+</details>
