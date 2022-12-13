@@ -30,11 +30,11 @@ chmod 755 Anaconda3-2020.02-Linux-x86_64.sh
 <details>
   <summary>Click to expand code</summary>
 
-via Ubuntu/debian repository:
+- via Ubuntu/debian repository:
 ```
 sudo apt-get install -y parallel
 ```
-via conda (conda-forge channel):
+- via conda (conda-forge channel):
 ```
 conda install -c conda-forge parallel
 ```
@@ -43,6 +43,9 @@ conda install -c conda-forge parallel
 
 ### (3) Obtaining and installing StringTie (v2.0 release needed)
 
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 git clone https://github.com/gpertea/stringtie
 cd stringtie
@@ -50,7 +53,12 @@ make release
 sudo cp stringtie /usr/local/bin/
 ```
 
+</details>
+
 ### (4) Obtaining and installing gffcompare and gffread
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 # In the same directory, do
@@ -67,8 +75,13 @@ sudo cp gffread /usr/local/bin/
 cd ..
 ```
 
+</details>
+
 ### (5) Installing up-to-date ncbi-blast+ version (>=v2.7.1)
 #### If you have ncbi-blast+ version > 2.7.1 is OK, your binaries will work, but GAWN pipeline strongly recommends > v2.7.1+
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 # To remove older ncbi-blast+ binaries from your system 
@@ -83,21 +96,37 @@ tar -xvf ncbi-blast-2.X.X+-x64-linux.tar
 cd ncbi-blast-2.X.X+/bin/
 sudo cp ./bin/* /usr/local/bin/
 ```
+
+</details>
+
 ### (6) Installing GMAP genomic aligner program 
 #### (for documentation, please see http://research-pub.gene.com/gmap/)
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 sudo apt-get install gmap
 ```
 
+</details>
+
 ### (7) Obtaining and Installing BEDTools
 Complete instructions can be found in https://bedtools.readthedocs.io/en/latest/content/installation.html. Users with privileges can accomplish with sudo: 
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 sudo apt-get install bedtools
 ```
+</details>
 
 ### (8) Installing dependences for FEELnc : FlExible Extraction of LncRNA 
 #### (for documentation, please see https://github.com/tderrien/FEELnc)
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 ## debian requirements
@@ -144,6 +173,8 @@ export PATH=$PATH:${FEELNCPATH}/bin/LINUX/
 # or
 cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 ```
+
+</details>
 
 ### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
