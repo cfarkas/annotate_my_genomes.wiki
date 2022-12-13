@@ -258,7 +258,6 @@ R
 ```
 will install R version 3.6.3 (2020-02-29) -- "Holding the Windsock"
 
-</details>
 
 The following R packages are required for the script usages:
 - car >=3.5.0       
@@ -266,9 +265,6 @@ The following R packages are required for the script usages:
 - EnhancedVolcano
 
 To install these packages, do the following: 
-
-<details>
-  <summary>Click to expand code</summary>
 
 ```
 -debian requirements (for R library curl)
@@ -291,6 +287,9 @@ BiocManager::install("EnhancedVolcano")
 ### (2) Installing Salmon
 Salmon is a ultra-fast transcript quantification tool of RNA-seq data. More information about install can be found here: https://salmon.readthedocs.io/en/latest/. This tool can be installed through bioconda as follows:
 
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 conda config --add channels conda-forge
 conda config --add channels bioconda
@@ -301,15 +300,25 @@ This will install the latest salmon in its own conda environment. The environmen
 ```
 conda activate salmon
 ```
+</details>
 
 ### (3) Installing prinseq
 PRINSEQ. PReprocessing and INformation of SEQuence data can be installed from here: http://prinseq.sourceforge.net/ or through bioconda as follwows:
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 conda install -c bioconda prinseq
 ```
+</details>
 
 ### (4) Installing seqkit
 SeqKit - a cross-platform and ultrafast toolkit for FASTA/Q file manipulation (https://bioinf.shenwei.me/seqkit/) can be installed from repository as follows:
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 wget https://github.com/shenwei356/seqkit/releases/download/v0.12.1/seqkit_linux_386.tar.gz
 gunzip seqkit_linux_386.tar.gz
@@ -317,8 +326,13 @@ tar -xvf seqkit_linux_386.tar
 sudo cp seqkit /usr/local/bin/
 ```
 
+</details>
+
 ### (5) Installing rnaQUAST
 A software designed for quality evaluation and assessment of de novo transcriptome assemblies. For information, please visit http://cab.spbu.ru/software/rnaquast/ . Install can be resolved via bioconda: 
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 conda install -c bioconda rnaquast
@@ -326,20 +340,40 @@ conda install -c bioconda rnaquast
 rnaQUAST.py --test
 ```
 
+</details>
+
 ### (6) Obtaining and installing EMBOSS toolkit (Open Source software for molecular biology)
 Complete instructions can be found at the webpage: https://ssbio.readthedocs.io/en/latest/instructions/emboss.html. A way to install it can be the following:
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 sudo apt-get install emboss
 ```
+</details>
+
 ### (7) Obtaining and installing Clustal Omega (DNA/Protein alignment program)
 Description can be found at the webpage: http://www.clustal.org/omega/. A way to install it can be the following:
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 sudo apt-get install clustalo
 ```
+</details>
+
 ### (8) Obtaining and installing Cufflinks: http://cole-trapnell-lab.github.io/cufflinks/
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 sudo apt-get install -y cufflinks
 ```
+
+</details>
 
 # II) Obtaining StringTie GTF file for annotation. 
 ### As an example, we will provide all steps to obtain suitable GTF file for annotation from different sequencing technologies.  
