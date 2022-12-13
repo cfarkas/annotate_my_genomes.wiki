@@ -258,6 +258,8 @@ R
 ```
 will install R version 3.6.3 (2020-02-29) -- "Holding the Windsock"
 
+<details>
+
 The following R packages are required for the script usages:
 - car >=3.5.0       
 - edgeR
@@ -281,8 +283,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install("edgeR")
 BiocManager::install("EnhancedVolcano")
 ```
-
-<details>
 
 ### (2) Installing Salmon
 Salmon is a ultra-fast transcript quantification tool of RNA-seq data. More information about install can be found here: https://salmon.readthedocs.io/en/latest/. This tool can be installed through bioconda as follows:
