@@ -27,6 +27,8 @@ chmod 755 Anaconda3-2020.02-Linux-x86_64.sh
 </details>
 
 ### (2) Installing parallel library
+<details>
+  <summary>Click to expand code</summary>
 
 via Ubuntu/debian repository:
 ```
@@ -36,6 +38,8 @@ via conda (conda-forge channel):
 ```
 conda install -c conda-forge parallel
 ```
+
+</details>
 
 ### (3) Obtaining and installing StringTie (v2.0 release needed)
 
