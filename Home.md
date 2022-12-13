@@ -178,6 +178,10 @@ cp ${FEELNCPATH}/bin/LINUX/ ~/bin/
 
 ### (9) Obtaining and installing up-to-date SAMtools with htslib (version >= 1.9)
 (Old samtools version can also work). Users needs to install version up to date of these three packages. Users can first install htslib v1.9 and then samtools with bcftools v1.9, respectively. For downloading these packages, see http://www.htslib.org/download/). The latter can be accomplish by downloading the three packages, decompressing it, and doing the following:
+
+<details>
+  <summary>Click to expand code</summary>
+
 ```
 # Debian requirement
 sudo apt-get install -y libbz2-dev 
@@ -204,21 +208,31 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
+<details>
+
 ### (10) Obtaining and installing TransDecoder (latest version= 5.5.0)
 Complete information about installation can be found here: https://github.com/TransDecoder/TransDecoder
-Via conda
+
+<details>
+  <summary>Click to expand code</summary>
+
+- Via conda
 ```
 conda install -c bioconda transdecoder
 ```
-Debian:
+- Debian:
 ```
 sudo apt install transdecoder
 ```
+<details>
 
 ## Optional Dependences (to run all the downstream analysis):
 
 ### (1) Obtaining and installing R (>=3.6.0) and associated packages
 See https://cloud.r-project.org/ for R installation in linux/ubuntu/windows/(Mac) OS X. R version 3.2.3 comes from default in Ubuntu 16.04 LTS but users with newer Ubuntu distributions must upgrade R. A way to accomplish this can be through conda:
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 conda config --set channel_priority false        # To make conda install the newest version of a package
@@ -267,6 +281,8 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install("edgeR")
 BiocManager::install("EnhancedVolcano")
 ```
+
+<details>
 
 ### (2) Installing Salmon
 Salmon is a ultra-fast transcript quantification tool of RNA-seq data. More information about install can be found here: https://salmon.readthedocs.io/en/latest/. This tool can be installed through bioconda as follows:
