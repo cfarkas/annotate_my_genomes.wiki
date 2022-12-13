@@ -208,7 +208,7 @@ Then in a terminal type
 
 to check 1.10 version (using htslib v1.10)
 
-<details>
+</details>
 
 ### (10) Obtaining and installing TransDecoder (latest version= 5.5.0)
 Complete information about installation can be found here: https://github.com/TransDecoder/TransDecoder
@@ -224,7 +224,7 @@ conda install -c bioconda transdecoder
 ```
 sudo apt install transdecoder
 ```
-<details>
+</details>
 
 ## Optional Dependences (to run all the downstream analysis):
 
@@ -258,7 +258,7 @@ R
 ```
 will install R version 3.6.3 (2020-02-29) -- "Holding the Windsock"
 
-<details>
+</details>
 
 The following R packages are required for the script usages:
 - car >=3.5.0       
@@ -266,6 +266,9 @@ The following R packages are required for the script usages:
 - EnhancedVolcano
 
 To install these packages, do the following: 
+
+<details>
+  <summary>Click to expand code</summary>
 
 ```
 -debian requirements (for R library curl)
@@ -283,6 +286,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install("edgeR")
 BiocManager::install("EnhancedVolcano")
 ```
+</details>
 
 ### (2) Installing Salmon
 Salmon is a ultra-fast transcript quantification tool of RNA-seq data. More information about install can be found here: https://salmon.readthedocs.io/en/latest/. This tool can be installed through bioconda as follows:
