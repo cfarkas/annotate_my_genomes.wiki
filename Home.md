@@ -456,7 +456,7 @@ StringTie can overlap transcripts across multiple genes, giving the same gene_id
 ```
 wget https://gist.githubusercontent.com/moble/e2b3e89fc0220e4363765fadc8c1dd73/raw/80acd1577ccd6a485ebe0c21aae4a6326241617a/unique_gene_id.py
 python unique_gene_id.py StringTie-mix.gtf
-sed 's/gene_id "STRG./gene_id "STRG-/'g StringTie-mix.unique_gene_id.gtf > StringTie-mix.fix_id.gtf
+sed 's/"; transcript_id/-gene"; transcript_id/'g StringTie-mix.unique_gene_id.gtf > StringTie-mix.fix_id.gtf   # adding "-gene" tag
 ```
 The resulting ```StringTie-mix.fix_id.gtf``` GTF file now is ready to be inputted into the pipeline.
 
