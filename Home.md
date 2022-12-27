@@ -451,20 +451,15 @@ stringtie --mix -G galGal6_ncbiRefSeq.gtf -o StringTie-mix.gtf 41.sorted.bam aln
 ```
 
 ## Important: 
-StringTie can overlap transcripts across multiple genes, giving the same gene_id for multiple genes: https://github.com/gpertea/stringtie/issues/270. We recommend after running StringTie, merge the resulting GTF with the reference GTF and fix the ```gene_id``` field.
+StringTie can overlap transcripts across multiple genes, giving the same gene_id for multiple genes: https://github.com/gpertea/stringtie/issues/270. We recommend after running StringTie, fix the ```gene_id``` field as follows. 
 
-I.e.: using:  
-- ```StringTie-mix.gtf``` as resulting GTF from StringTie and 
-- ```galGal6_ncbiRefSeq.gtf``` as reference GTF:
-
-Users can do:
+I.e. using ```input.gtf``` file from StringTie:
  
 ```
-stringtie --merge -G galGal6_ncbiRefSeq.gtf StringTie-mix.gtf -l STRG > merge.gtf
 wget https://gist.githubusercontent.com/moble/e2b3e89fc0220e4363765fadc8c1dd73/raw/80acd1577ccd6a485ebe0c21aae4a6326241617a/unique_gene_id.py
-python unique_gene_id.py merge.gtf
+python unique_gene_id.py input.gtf
 ```
-The resulting ```merge.unique_gene_id.gtf``` GTF file now is ready to be inputted into the pipeline.
+The resulting ```input.unique_gene_id.gtf``` GTF file now is ready to be inputted into the pipeline.
 
 # III) Usage examples
 
