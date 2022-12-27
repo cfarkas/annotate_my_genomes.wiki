@@ -458,8 +458,9 @@ I.e. using ```input.gtf``` file from StringTie:
 ```
 wget https://gist.githubusercontent.com/moble/e2b3e89fc0220e4363765fadc8c1dd73/raw/80acd1577ccd6a485ebe0c21aae4a6326241617a/unique_gene_id.py
 python unique_gene_id.py input.gtf
+sed 's/"; transcript_id/-gene"; transcript_id/'g input.unique_gene_id.gtf > input.fix_id.gtf   # adding "-gene" tag
 ```
-The resulting ```input.unique_gene_id.gtf``` GTF file now is ready to be inputted into the pipeline.
+The resulting ```input.fix_id.gtf``` GTF file now is ready to be inputted into the pipeline.
 
 # III) Usage examples
 
