@@ -451,7 +451,7 @@ stringtie --mix -G galGal6_ncbiRefSeq.gtf -o StringTie-mix.gtf 41.sorted.bam aln
 ```
 
 ## Important: 
-StringTie can overlap transcripts across multiple genes, giving the same gene_id for multiple genes: https://github.com/gpertea/stringtie/issues/270. We recommend after running StringTie, merge the resulting GTF with the reference GTF, fix gene_id field. After this, users can run the pipeline. 
+StringTie can overlap transcripts across multiple genes, giving the same gene_id for multiple genes: https://github.com/gpertea/stringtie/issues/270. We recommend after running StringTie, merge the resulting GTF with the reference GTF and fix the ```gene_id``` field. After this, users can run the pipeline. 
 I.e.: using 
 - ```StringTie-mix.gtf``` as resulting GTF from StringTie and 
 - ```galGal6_ncbiRefSeq.gtf``` as reference GTF:
