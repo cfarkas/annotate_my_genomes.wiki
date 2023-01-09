@@ -777,8 +777,8 @@ EnhancedVolcano(dxr1,
   title = 'HH23 vs HH30',
   pCutoff = 0.001,
   FCcutoff = 1,
-  transcriptLabSize = 4.0,
-  transcriptPointSize = 2.0)
+  labSize = 4.0,
+  pointSize = 2.0)
 dev.off()
 ```
 The latter commands gave typical plots of differential exon usage (See chr21_CDC42- and chr2_MAP4+ pdf files) including a plot of the global differentially exon usage within transcriptomes, provided by the EnhancedVolcano package.   
